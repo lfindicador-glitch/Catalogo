@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gravações a laser | Corte e Cria Decor</title>
+<meta name="description" content="Gravação a laser em aço, alumínio, ferro, madeira e acrílico. Escolha uma peça pronta ou traga o seu material e peça orçamento pelo WhatsApp.">
+<meta name="theme-color" content="#F4ECD8">
+<link rel="icon" type="image/png" href="assets/icone.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gravacoes.css">
+</head>
+<body>
+<header class="topo"><div class="wrap topo-in">
+  <a class="marca" href="./" aria-label="Voltar ao catálogo"><img src="assets/logo.jpg" alt="" width="52" height="52"><span><strong>Corte e Cria Decor</strong><small>Gravações a laser</small></span></a>
+  <a class="btn btn-sec btn-peq" href="./">← Catálogo</a>
+</div></header>
+<main class="wrap">
+  <section class="hero">
+    <h1>Gravações a laser</h1>
+    <p class="sub">Escolha uma peça nossa já pronta para gravar ou traga o seu próprio material. O valor é informado por orçamento no WhatsApp.</p>
+  </section>
+  <div class="abas" role="tablist" aria-label="Tipo de gravação">
+    <button type="button" role="tab" id="aba-prontas" class="chip" aria-selected="true" aria-controls="painel">Peças prontas para gravar</button>
+    <button type="button" role="tab" id="aba-cliente" class="chip" aria-selected="false" aria-controls="painel">Gravar no meu material</button>
+  </div>
+  <section id="painel" role="tabpanel" class="painel"></section>
+  <p id="aviso-nao" class="aviso-nao"></p>
+</main>
+<footer class="rodape"><div class="wrap"><p><strong>Corte e Cria Decor</strong> · Confirmamos a viabilidade da gravação no orçamento.</p></div></footer>
+<div id="avisos" class="avisos" aria-live="polite"></div>
+<script src="config.js"></script>
+<script src="gravacoes-dados.js"></script>
+<script src="gravacoes.js"></script>
+</body>
+</html>
