@@ -2444,6 +2444,8 @@ window.PRODUTOS = [
   "medidas": "15 x 8 x 14 cm (altura x largura x comprimento)",
   "descricao": [
    "Cachepô Castelo da Princesa em MDF cru, peça delicada e charmosa para complementar a decoração de festas de aniversário. MDF de 3 mm com corte a laser de alta precisão, com design que destaca a elegância clássica dos castelos de princesa.",
+   "## Quantidades (escolha na variação)",
+   "- 5, 10 ou 15 unidades",
    "## Medidas",
    "- Altura: 15 cm",
    "- Largura: 8 cm",
@@ -2457,6 +2459,20 @@ window.PRODUTOS = [
   "fotosExtra": [
    "fotos/cod58_cachepo_castelo_princesa-f2.jpg",
    "fotos/cod58_cachepo_castelo_princesa-f3.jpg"
+  ],
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "5 UNIDADES"
+   },
+   {
+    "n": 2,
+    "nome": "10 UNIDADES"
+   },
+   {
+    "n": 3,
+    "nome": "15 UNIDADES"
+   }
   ]
  }
 ];
