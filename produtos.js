@@ -1304,7 +1304,7 @@ window.PRODUTOS = [
   "id": 64,
   "codigo": "cod35_santo_anjo_batismo",
   "nome": "Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm",
-  "nomeCompleto": "COD35 - Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm Personalizada",
+  "nomeCompleto": "COD48 - Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm Personalizada",
   "categoria": "Lembrancinhas",
   "personalizavel": true,
   "medidas": "10 cm de altura",
@@ -1328,7 +1328,7 @@ window.PRODUTOS = [
    "- Produto confeccionado em MDF Branco; o kit contém 10 unidades.",
    "- Por ser produzido em MDF, podem existir pequenas variações naturais do material."
   ],
-  "cod": "COD35",
+  "cod": "COD48",
   "foto": "fotos/cod35_santo_anjo_batismo-geral.jpg",
   "fotosExtra": [
    "fotos/cod35_santo_anjo_batismo-f2.jpg"
@@ -1338,7 +1338,7 @@ window.PRODUTOS = [
   "id": 65,
   "codigo": "cod36_cabide_divisoria_bebe",
   "nome": "Kit Cabide Divisória Bebê MDF 3mm – RN a 18 Meses",
-  "nomeCompleto": "COD36 - Kit Cabide Divisória Bebê MDF 3mm Tamanho Roupinhas RN a 18 Meses",
+  "nomeCompleto": "COD49 - Kit Cabide Divisória Bebê MDF 3mm Tamanho Roupinhas RN a 18 Meses",
   "categoria": "Maternidade",
   "personalizavel": false,
   "medidas": "8,5 x 17 cm cada peça",
@@ -1360,7 +1360,7 @@ window.PRODUTOS = [
    "- Produto produzido em MDF 3mm.",
    "- As peças são enviadas conforme a opção de kit selecionada."
   ],
-  "cod": "COD36",
+  "cod": "COD49",
   "foto": "fotos/cod36_cabide_divisoria_bebe-geral.jpg",
   "fotosExtra": [
    "fotos/cod36_cabide_divisoria_bebe-f2.jpg",
@@ -1383,7 +1383,7 @@ window.PRODUTOS = [
   "id": 66,
   "codigo": "cod37_placa_nuvem_porta",
   "nome": "Porta Maternidade Placa Nuvem Personalizada com Nome MDF",
-  "nomeCompleto": "COD37 - Porta Maternidade Placa Nuvem Personalizada com Nome MDF Decoração Porta Quarto Infantil",
+  "nomeCompleto": "COD50 - Porta Maternidade Placa Nuvem Personalizada com Nome MDF Decoração Porta Quarto Infantil",
   "categoria": "Maternidade",
   "personalizavel": true,
   "medidas": "25 x 15 cm",
@@ -1404,7 +1404,7 @@ window.PRODUTOS = [
    "## Atenção",
    "- Produto personalizado e produzido sob encomenda."
   ],
-  "cod": "COD37",
+  "cod": "COD50",
   "foto": "fotos/cod37_placa_nuvem_porta-geral.jpg",
   "fotosExtra": [
    "fotos/cod37_placa_nuvem_porta-f2.jpg",
@@ -1648,6 +1648,377 @@ window.PRODUTOS = [
     "n": 3,
     "nome": "IMPRESSO NA ARTE – Modelo 2",
     "foto": "fotos/cod34_placa_nuvem_redonda-v3.jpg"
+   }
+  ]
+ },
+ {
+  "id": 76,
+  "codigo": "cod35_placa_astronauta",
+  "nome": "Placa Decorativa Astronauta Personalizada com Nome MDF",
+  "nomeCompleto": "COD35 - Placa Decorativa Personalizada Astronauta Espaço MDF – Nome Personalizado | Decoração Infantil",
+  "categoria": "Maternidade",
+  "personalizavel": true,
+  "medidas": "20 cm",
+  "persRotulo": "Nome na placa",
+  "persExemplo": "Ex.: Arthur",
+  "persPergunta": "Personalizar com o nome da criança?",
+  "descricao": [
+   "Transforme o quarto do seu pequeno explorador em uma aventura espacial! A placa decorativa personalizada de astronauta deixa o ambiente alegre, acolhedor e cheio de personalidade, com o nome da criança em destaque.",
+   "## Características",
+   "- Material: MDF laminado de alta qualidade",
+   "- Tema: astronauta e espaço",
+   "- Personalizada com o nome da criança",
+   "- Dimensões: 20 cm",
+   "- Acabamento de alta qualidade",
+   "## Ideal para",
+   "- Portas de quartos infantis",
+   "- Maternidade e quarto de bebê",
+   "- Brinquedotecas e cantinhos temáticos",
+   "- Decoração de festas e ensaios fotográficos",
+   "- Presente personalizado",
+   "## Conteúdo da embalagem",
+   "- 01 placa decorativa astronauta personalizada",
+   "- Fita dupla face (nos itens que necessitam)",
+   "- Embalagem reforçada para transporte seguro"
+  ],
+  "cod": "COD35",
+  "foto": "fotos/cod35_placa_astronauta-geral.jpg",
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "FEMININO",
+    "foto": "fotos/cod35_placa_astronauta-v1.jpg"
+   },
+   {
+    "n": 2,
+    "nome": "MASCULINO",
+    "foto": "fotos/cod35_placa_astronauta-v2.jpg"
+   }
+  ]
+ },
+ {
+  "id": 77,
+  "codigo": "cod36_luminaria_nuvem_astronauta",
+  "nome": "Luminária Nuvem Astronauta com Nome em MDF e LED",
+  "nomeCompleto": "COD36 - Luminária Nuvem Astronauta com Nome Personalizado em MDF e LED – Quarto Infantil",
+  "categoria": "Luminárias",
+  "personalizavel": true,
+  "medidas": null,
+  "persRotulo": "Nome na luminária",
+  "persExemplo": "Ex.: Anthony",
+  "persPergunta": "Personalizar com o nome da criança?",
+  "descricao": [
+   "Luminária em formato de nuvem com astronauta e o nome da criança em destaque, com luz LED que cria um ambiente acolhedor no quarto infantil.",
+   "## Características",
+   "- Material: MDF",
+   "- Iluminação: LED",
+   "- Tema: nuvem e astronauta",
+   "- Personalizada com o nome escolhido",
+   "## Ideal para",
+   "- Quarto de bebê e quarto infantil",
+   "- Luz noturna e decoração de parede",
+   "- Presente personalizado"
+  ],
+  "cod": "COD36",
+  "foto": "fotos/cod36_luminaria_nuvem_astronauta-geral.jpg"
+ },
+ {
+  "id": 78,
+  "codigo": "cod37_kit_prateleiras_borboleta",
+  "nome": "Kit 3 Prateleiras Borboleta em MDF",
+  "nomeCompleto": "COD37 - Kit 3 Prateleiras Borboleta em MDF – Decoração Quarto Infantil",
+  "categoria": "Prateleiras",
+  "personalizavel": false,
+  "medidas": "Cada borboleta: 35 x 35 cm",
+  "descricao": [
+   "Kit com 3 prateleiras em formato de borboleta, para organizar e decorar o quarto infantil com delicadeza.",
+   "## Medidas",
+   "- Cada borboleta: 35 x 35 cm",
+   "- Base da prateleira: 22 cm x 10 cm de profundidade",
+   "- Material: MDF",
+   "## Ideal para",
+   "- Quarto de bebê e quarto infantil",
+   "- Exibir bonecas, bichinhos e lembranças"
+  ],
+  "cod": "COD37",
+  "foto": "fotos/cod37_kit_prateleiras_borboleta-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod37_kit_prateleiras_borboleta-f2.jpg",
+   "fotos/cod37_kit_prateleiras_borboleta-f3.jpg"
+  ]
+ },
+ {
+  "id": 79,
+  "codigo": "cod38_quadros_barbearia",
+  "nome": "Kit 3 Quadros Barbearia Barber Shop em MDF Vazado",
+  "nomeCompleto": "COD38 - Kit 3 Quadros Decorativos Barbearia Barber Shop em MDF Vazado",
+  "categoria": "Quadros",
+  "personalizavel": false,
+  "medidas": null,
+  "descricao": [
+   "Kit com 3 quadros vazados em MDF com tema de barbearia: tesoura e pente, rosto com barba e óculos, e máquina de cortar cabelo.",
+   "## Características",
+   "- 3 quadros temáticos",
+   "- Material: MDF vazado, acabamento preto",
+   "## Ideal para",
+   "- Barbearias e salões",
+   "- Decoração de ambientes masculinos"
+  ],
+  "cod": "COD38",
+  "foto": "fotos/cod38_quadros_barbearia-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod38_quadros_barbearia-f2.jpg",
+   "fotos/cod38_quadros_barbearia-f3.jpg",
+   "fotos/cod38_quadros_barbearia-f4.jpg"
+  ]
+ },
+ {
+  "id": 80,
+  "codigo": "cod39_marcos_mesversario",
+  "nome": "Kit 12 Marcos de Mesversário em MDF",
+  "nomeCompleto": "COD39 - Kit com 12 Marcos de Mesversário Bebê em MDF – Números e Palavras em Alto Relevo",
+  "categoria": "Maternidade",
+  "personalizavel": false,
+  "medidas": null,
+  "descricao": [
+   "Kit com 12 placas redondas de mesversário, de 1 a 12 meses, com números e palavras em alto relevo, para registrar o crescimento do bebê nas fotos.",
+   "## Características",
+   "- 12 peças (1 a 12 meses)",
+   "- Números e palavras em alto relevo",
+   "- Material: MDF",
+   "## Ideal para",
+   "- Fotos de mesversário",
+   "- Presente para mamães e chá de bebê"
+  ],
+  "cod": "COD39",
+  "foto": "fotos/cod39_marcos_mesversario-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod39_marcos_mesversario-f2.jpg"
+  ]
+ },
+ {
+  "id": 81,
+  "codigo": "cod40_quadros_led_bichinhos",
+  "nome": "Kit 3 Quadros Nicho com LED Bichinhos na Banheira",
+  "nomeCompleto": "COD40 - Kit 3 Quadros Nicho com LED – Leão, Girafa e Elefante na Banheira – Quarto Infantil",
+  "categoria": "Luminárias",
+  "personalizavel": false,
+  "medidas": "Conjunto: 50 cm de largura x 17 cm de altura",
+  "descricao": [
+   "Kit com 3 quadros em formato de nicho com luz de LED, com leão, girafa e elefante em banheirinhas, para dar um clima aconchegante ao quarto infantil.",
+   "## Características",
+   "- 3 quadros: leão, girafa e elefante",
+   "- Iluminação: LED",
+   "- Medida do conjunto: 50 cm de largura x 17 cm de altura",
+   "- Material: MDF",
+   "## Ideal para",
+   "- Quarto de bebê e quarto infantil",
+   "- Decoração de parede e presente"
+  ],
+  "cod": "COD40",
+  "foto": "fotos/cod40_quadros_led_bichinhos-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod40_quadros_led_bichinhos-f2.jpg",
+   "fotos/cod40_quadros_led_bichinhos-f3.jpg",
+   "fotos/cod40_quadros_led_bichinhos-f4.jpg"
+  ]
+ },
+ {
+  "id": 82,
+  "codigo": "cod41_frase_proverbios",
+  "nome": "Frase de Parede Provérbios 16:3 em MDF",
+  "nomeCompleto": "COD41 - Frase de Parede Provérbios 16:3 \"Consagre ao Senhor tudo o que fazes\" em MDF",
+  "categoria": "Placas e frases",
+  "personalizavel": false,
+  "medidas": null,
+  "descricao": [
+   "Frase de parede em MDF com o versículo \"Consagre ao Senhor tudo o que fazes e os seus planos serão bem-sucedidos\" (Provérbios 16:3), com um coração geométrico acima do texto.",
+   "## Ideal para",
+   "- Escritórios, consultórios e salões",
+   "- Sala, quarto e ambientes religiosos",
+   "- Presente"
+  ],
+  "cod": "COD41",
+  "foto": "fotos/cod41_frase_proverbios-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod41_frase_proverbios-f2.jpg",
+   "fotos/cod41_frase_proverbios-f3.jpg"
+  ]
+ },
+ {
+  "id": 83,
+  "codigo": "cod42_caixa_frase",
+  "nome": "Caixa de MDF com Frase na Tampa",
+  "nomeCompleto": "COD42 - Caixa de MDF com Tampa e Frase Gravada – Presente Personalizado",
+  "categoria": "Lembrancinhas",
+  "personalizavel": false,
+  "medidas": null,
+  "descricao": [
+   "Caixa de MDF com tampa e frase gravada, em acabamento cru, com cantos lixados e pronta para pintar ou decorar. Ótima para presentear.",
+   "## Opções de frase (escolha na variação)",
+   "- Eu te amo, mas…",
+   "- Eu te amo do tamanho…",
+   "- Rep Bardei",
+   "## Características",
+   "- Material: MDF de alta qualidade",
+   "- Cantos tupiados e lixados",
+   "- Fácil de pintar"
+  ],
+  "cod": "COD42",
+  "foto": "fotos/cod42_caixa_frase-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod42_caixa_frase-f2.jpg",
+   "fotos/cod42_caixa_frase-f3.jpg"
+  ],
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "EU TE AMO, MAS",
+    "foto": "fotos/cod42_caixa_frase-v1.jpg"
+   },
+   {
+    "n": 2,
+    "nome": "EU TE AMO DO TAMANHO",
+    "foto": "fotos/cod42_caixa_frase-v2.jpg"
+   },
+   {
+    "n": 3,
+    "nome": "REP BARDEI",
+    "foto": "fotos/cod42_caixa_frase-v3.jpg"
+   }
+  ]
+ },
+ {
+  "id": 84,
+  "codigo": "cod44_porta_alianca_coracao",
+  "nome": "Porta-Alianças Coração Personalizado em MDF",
+  "nomeCompleto": "COD44 - Porta-Alianças Personalizado em Formato de Coração – MDF 3 mm",
+  "categoria": "Casamento e festas",
+  "personalizavel": true,
+  "medidas": "16 cm de altura x 17 cm de largura",
+  "persRotulo": "Nomes e data",
+  "persExemplo": "Ex.: L & D – 25/07/2026",
+  "persPergunta": "Personalizar com nomes e data?",
+  "descricao": [
+   "Porta-alianças em formato de coração, personalizado com as iniciais do casal e a data, para apresentar as alianças na cerimônia.",
+   "## Características",
+   "- Material: MDF com 3 mm de espessura",
+   "- Acabamento frontal: face branca",
+   "- Acabamento traseiro: verso cru",
+   "- Altura aproximada: 16 cm",
+   "- Largura aproximada: 17 cm",
+   "## Atenção",
+   "- As alianças e demais acessórios decorativos não acompanham o produto."
+  ],
+  "cod": "COD44",
+  "foto": "fotos/cod44_porta_alianca_coracao-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod44_porta_alianca_coracao-f2.jpg",
+   "fotos/cod44_porta_alianca_coracao-f3.jpg"
+  ]
+ },
+ {
+  "id": 85,
+  "codigo": "cod45_placa_osso_save_date",
+  "nome": "Placa Osso Pet Mamãe e Papai Vão se Casar",
+  "nomeCompleto": "COD45 - Placa em Formato de Osso para Pet – \"Mamãe e Papai vão se casar!\" – Save the Date",
+  "categoria": "Casamento e festas",
+  "personalizavel": true,
+  "medidas": null,
+  "persRotulo": "Frase na placa",
+  "persExemplo": "Ex.: Mamãe e Papai vão se casar!",
+  "persPergunta": "Personalizar a frase?",
+  "descricao": [
+   "Placa em formato de osso com a frase \"Mamãe e Papai vão se casar!\", para o pet participar do anúncio de casamento e das fotos de save the date.",
+   "## Características",
+   "- Formato de osso com furos para fita ou cordão",
+   "- Material: MDF"
+  ],
+  "cod": "COD45",
+  "foto": "fotos/cod45_placa_osso_save_date-geral.jpg"
+ },
+ {
+  "id": 86,
+  "codigo": "cod46_arvore_mandamentos",
+  "nome": "Árvore 10 Mandamentos do Lar em MDF",
+  "nomeCompleto": "COD46 - Árvore 10 Mandamentos Do Lar Em Mdf – Lembrancinhas",
+  "categoria": "Lembrancinhas",
+  "personalizavel": false,
+  "medidas": "Altura: 15 cm · Comprimento: 17 cm",
+  "descricao": [
+   "Deixe sua decoração ainda mais especial com a Árvore Decorativa dos 10 Mandamentos do Lar, produzida em MDF com acabamento em corte a laser. Elegante, significativa e com ótimo custo-benefício.",
+   "## Ideal para",
+   "- Brindes corporativos",
+   "- Lembrancinhas de eventos (casamentos, cultos, datas especiais)",
+   "- Presentes criativos",
+   "- Decoração de lares, escritórios ou espaços religiosos",
+   "## Dimensões",
+   "- Altura: 15 cm",
+   "- Comprimento: 17 cm",
+   "## Envio",
+   "- O produto é enviado desmontado, garantindo maior segurança no transporte."
+  ],
+  "cod": "COD46",
+  "foto": "fotos/cod46_arvore_mandamentos-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod46_arvore_mandamentos-f2.jpg"
+  ],
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "5 UNIDADES"
+   },
+   {
+    "n": 2,
+    "nome": "10 UNIDADES"
+   },
+   {
+    "n": 3,
+    "nome": "15 UNIDADES"
+   }
+  ]
+ },
+ {
+  "id": 87,
+  "codigo": "cod47_quadros_basquete",
+  "nome": "Kit 3 Quadros Basquete em MDF Vazado",
+  "nomeCompleto": "COD47 - Kit 3 Quadros Decorativos Basquete MDF Vazado Decoração Quarto Infantil Sala Esporte Parede",
+  "categoria": "Quadros",
+  "personalizavel": false,
+  "medidas": "Quadros montados: 60 cm de largura x 20 cm de altura",
+  "descricao": [
+   "Leve a paixão pelo basquete para a decoração com este kit de 3 quadros em MDF preto, com design moderno e recortes precisos para compor ambientes com personalidade e estilo esportivo.",
+   "## Características",
+   "- Design exclusivo: silhuetas de jogador, bola e ação em quadros temáticos",
+   "- Material: MDF 3 mm com corte a laser (MDF Pinus ecológico)",
+   "- Quadros montados: 60 cm de largura x 20 cm de altura",
+   "- Peso: 500 g",
+   "- Fita dupla face de alta fixação e qualidade",
+   "- Tinta de alto contraste e sem cheiro",
+   "## Instalação",
+   "- Pode ser fixado com fita dupla face ou pendurado com pregos (não inclusos)",
+   "## Ideal para",
+   "- Quartos, salas, áreas de lazer, academias, escritórios ou estúdios esportivos"
+  ],
+  "cod": "COD47",
+  "foto": "fotos/cod47_quadros_basquete-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod47_quadros_basquete-f2.jpg",
+   "fotos/cod47_quadros_basquete-f3.jpg",
+   "fotos/cod47_quadros_basquete-f4.jpg"
+  ],
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "20 X 20 CADA"
+   },
+   {
+    "n": 2,
+    "nome": "30 X 30 CADA"
+   },
+   {
+    "n": 3,
+    "nome": "40 X 40 CADA"
    }
   ]
  }
