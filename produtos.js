@@ -1304,7 +1304,7 @@ window.PRODUTOS = [
   "id": 64,
   "codigo": "cod35_santo_anjo_batismo",
   "nome": "Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm",
-  "nomeCompleto": "COD48 - Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm Personalizada",
+  "nomeCompleto": "COD59 - Kit 10 Lembrancinhas Batismo Menina Santo Anjo MDF Branco 10cm Personalizada",
   "categoria": "Lembrancinhas",
   "personalizavel": true,
   "medidas": "10 cm de altura",
@@ -1328,7 +1328,7 @@ window.PRODUTOS = [
    "- Produto confeccionado em MDF Branco; o kit contém 10 unidades.",
    "- Por ser produzido em MDF, podem existir pequenas variações naturais do material."
   ],
-  "cod": "COD48",
+  "cod": "COD59",
   "foto": "fotos/cod35_santo_anjo_batismo-geral.jpg",
   "fotosExtra": [
    "fotos/cod35_santo_anjo_batismo-f2.jpg"
@@ -1338,7 +1338,7 @@ window.PRODUTOS = [
   "id": 65,
   "codigo": "cod36_cabide_divisoria_bebe",
   "nome": "Kit Cabide Divisória Bebê MDF 3mm – RN a 18 Meses",
-  "nomeCompleto": "COD49 - Kit Cabide Divisória Bebê MDF 3mm Tamanho Roupinhas RN a 18 Meses",
+  "nomeCompleto": "COD60 - Kit Cabide Divisória Bebê MDF 3mm Tamanho Roupinhas RN a 18 Meses",
   "categoria": "Maternidade",
   "personalizavel": false,
   "medidas": "8,5 x 17 cm cada peça",
@@ -1360,7 +1360,7 @@ window.PRODUTOS = [
    "- Produto produzido em MDF 3mm.",
    "- As peças são enviadas conforme a opção de kit selecionada."
   ],
-  "cod": "COD49",
+  "cod": "COD60",
   "foto": "fotos/cod36_cabide_divisoria_bebe-geral.jpg",
   "fotosExtra": [
    "fotos/cod36_cabide_divisoria_bebe-f2.jpg",
@@ -1383,7 +1383,7 @@ window.PRODUTOS = [
   "id": 66,
   "codigo": "cod37_placa_nuvem_porta",
   "nome": "Porta Maternidade Placa Nuvem Personalizada com Nome MDF",
-  "nomeCompleto": "COD50 - Porta Maternidade Placa Nuvem Personalizada com Nome MDF Decoração Porta Quarto Infantil",
+  "nomeCompleto": "COD61 - Porta Maternidade Placa Nuvem Personalizada com Nome MDF Decoração Porta Quarto Infantil",
   "categoria": "Maternidade",
   "personalizavel": true,
   "medidas": "25 x 15 cm",
@@ -1404,7 +1404,7 @@ window.PRODUTOS = [
    "## Atenção",
    "- Produto personalizado e produzido sob encomenda."
   ],
-  "cod": "COD50",
+  "cod": "COD61",
   "foto": "fotos/cod37_placa_nuvem_porta-geral.jpg",
   "fotosExtra": [
    "fotos/cod37_placa_nuvem_porta-f2.jpg",
@@ -2020,6 +2020,443 @@ window.PRODUTOS = [
     "n": 3,
     "nome": "40 X 40 CADA"
    }
+  ]
+ },
+ {
+  "id": 88,
+  "codigo": "cod48_bandeja_nuvem_higiene",
+  "nome": "Bandeja Decorativa Nuvem para Kit Higiene de Bebê",
+  "nomeCompleto": "COD48 - Bandeja Decorativa Nuvem MDF para Kit Higiene de Bebê – Decoração Quarto",
+  "categoria": "Maternidade",
+  "personalizavel": false,
+  "medidas": "35 x 24 cm",
+  "descricao": [
+   "Deixe o cantinho do bebê ainda mais encantador e organizado! A bandeja em formato de nuvem é perfeita para compor o kit higiene, decorar o quarto e manter os itens essenciais sempre à mão.",
+   "## Destaques",
+   "- Formato delicado de nuvem",
+   "- Ideal para kit higiene e decoração do quarto do bebê",
+   "- Perfeita para organizar fraldas, pomadas, algodão e outros acessórios",
+   "- Material resistente e de ótima qualidade",
+   "- Design moderno e delicado",
+   "## Medidas",
+   "- Comprimento: 35 cm",
+   "- Largura: 24 cm",
+   "## Observação",
+   "- As bandejas são pintadas somente na parte de cima e laterais. As cores podem sofrer pequenas variações por lote de tinta e por serem artesanais."
+  ],
+  "cod": "COD48",
+  "foto": "fotos/cod48_bandeja_nuvem_higiene-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod48_bandeja_nuvem_higiene-f2.jpg",
+   "fotos/cod48_bandeja_nuvem_higiene-f3.jpg",
+   "fotos/cod48_bandeja_nuvem_higiene-f4.jpg"
+  ]
+ },
+ {
+  "id": 89,
+  "codigo": "cod49_mini_bandeja_dia_dos_pais",
+  "nome": "Kit 10 Mini Bandejas Cesta 20x15 MDF Dia dos Pais",
+  "nomeCompleto": "COD49 - Kit 10 Mini Bandejas Cesta 20x15 cm em MDF – Dia dos Pais, Lembrancinha e Presente",
+  "categoria": "Lembrancinhas",
+  "personalizavel": false,
+  "medidas": "20 x 15 cm",
+  "descricao": [
+   "Dê ao papai um presente com cara de carinho! Este conjunto reúne 10 mini cestas em MDF 20x15 cm, com estilo rústico que deixa qualquer lembrancinha mais bonita e marcante. Ótima escolha para montar kits masculinos e brindes de Dia dos Pais.",
+   "## Detalhes do produto",
+   "- Tamanho útil: 20 cm de comprimento por 15 cm de largura",
+   "- Material: MDF cru natural cortado a laser com precisão",
+   "- Acabamento limpo, sem rebarbas, com visual rústico e elegante",
+   "## Conteúdo do kit",
+   "- 10 mini bandejas (20x15 cm)",
+   "- Brinde: 1 tubo de cola para fixar as peças",
+   "## Use para acomodar",
+   "- Relógios, carteiras, chaveiros e perfumes pequenos",
+   "- Itens de barbear e produtos de cuidado pessoal",
+   "- Bombons, trufas e mini bebidas",
+   "- Lembrancinhas corporativas no tema paterno",
+   "## Envio e montagem",
+   "- As bandejas são enviadas desmontadas, para o frete ficar mais barato e evitar quebras.",
+   "- A montagem é rápida, por sistema de encaixe, usando a cola que acompanha o kit."
+  ],
+  "cod": "COD49",
+  "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-geral.jpg",
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "GOOGLE PRA QUÊ? MEU PAI SABE TUDO!",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v1.jpg"
+   },
+   {
+    "n": 2,
+    "nome": "EU TE AMO, PAI!",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v2.jpg"
+   },
+   {
+    "n": 3,
+    "nome": "SUPER PAI",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v3.jpg"
+   },
+   {
+    "n": 4,
+    "nome": "VOCÊ É O MELHOR PAI DO MUNDO",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v4.jpg"
+   },
+   {
+    "n": 5,
+    "nome": "FELIZ DIA DOS PAIS",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v5.jpg"
+   },
+   {
+    "n": 6,
+    "nome": "ALEATÓRIA (MIX DAS FRASES)",
+    "foto": "fotos/cod49_mini_bandeja_dia_dos_pais-v6.jpg"
+   }
+  ]
+ },
+ {
+  "id": 90,
+  "codigo": "cod50_kit_festa_futebol",
+  "nome": "Kit Festa Futebol em MDF Laminado – 5 Peças para Mesa",
+  "nomeCompleto": "COD50 - Kit Festa Futebol em MDF Laminado – 5 Peças para Decoração de Mesa",
+  "categoria": "Decoração infantil",
+  "personalizavel": false,
+  "medidas": "5 peças (camisa 22x22 cm)",
+  "descricao": [
+   "Transforme a festa em um verdadeiro estádio! Kit decorativo em MDF com os elementos clássicos do futebol, para deixar a mesa principal mais bonita, organizada e cheia de personalidade.",
+   "## Principais benefícios",
+   "- Decoração temática completa para festas de futebol",
+   "- Ideal para aniversários infantis e comemorações esportivas",
+   "- Acabamento em MDF laminado de alta qualidade",
+   "- Produto leve, resistente e fácil de montar",
+   "- Perfeito para fotos da decoração",
+   "## Características técnicas",
+   "- Material: MDF laminado",
+   "- Tema: futebol",
+   "- Cor: MDF natural",
+   "- Quantidade: 5 peças",
+   "## Medidas aproximadas",
+   "- Camisa: 22 x 22 cm",
+   "- Chuteira: 17 x 8 cm",
+   "- Bola de futebol: 17 x 18 cm",
+   "- Palavra GOOL: 22 x 8 cm",
+   "- Jogador: 14 x 22 cm",
+   "## Conteúdo da embalagem",
+   "- 01 camisa de futebol",
+   "- 01 chuteira",
+   "- 01 palavra GOOL",
+   "- 01 bola de futebol",
+   "- 01 jogador",
+   "- Bases de encaixe para todas as peças",
+   "## Envio",
+   "- Enviado desmontado para melhor transporte."
+  ],
+  "cod": "COD50",
+  "foto": "fotos/cod50_kit_festa_futebol-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod50_kit_festa_futebol-f2.jpg"
+  ]
+ },
+ {
+  "id": 91,
+  "codigo": "cod51_kit_16_moldes_estencil",
+  "nome": "Kit 16 Moldes Estêncil em MDF 3mm com Caixa",
+  "nomeCompleto": "COD51 - Kit 16 Moldes Estêncil Placas em MDF 3mm Simétricos Estrela Triângulo com Caixa",
+  "categoria": "Decoração infantil",
+  "personalizavel": false,
+  "medidas": "Grande 28 x 14 cm · Pequeno 14 x 14 cm",
+  "descricao": [
+   "Kit com 16 moldes de desenhos simétricos diversos, conforme as imagens, acompanha caixa para guardar.",
+   "## Medidas (MDF 3 mm)",
+   "- Grande: 28 cm x 14 cm",
+   "- Pequeno: 14 cm x 14 cm",
+   "## Como usar",
+   "- Pode ser usado com tintas, lápis de cor e canetinhas",
+   "- Ideal para artesanato, atividades para crianças, decorações personalizadas, eventos e lembrancinhas"
+  ],
+  "cod": "COD51",
+  "foto": "fotos/cod51_kit_16_moldes_estencil-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod51_kit_16_moldes_estencil-f2.jpg",
+   "fotos/cod51_kit_16_moldes_estencil-f3.jpg",
+   "fotos/cod51_kit_16_moldes_estencil-f4.jpg"
+  ]
+ },
+ {
+  "id": 92,
+  "codigo": "cod52_enfeite_mesa_trator",
+  "nome": "Kit 20 Enfeites de Mesa Trator Personalizado – Tema Fazendinha",
+  "nomeCompleto": "COD52 - Kit 20 Enfeites de Mesa Trator Personalizado em MDF Laminado – Tema Fazendinha",
+  "categoria": "Decoração infantil",
+  "personalizavel": true,
+  "medidas": "12 cm de altura x 17 cm de largura",
+  "persRotulo": "Nome no enfeite",
+  "persExemplo": "Ex.: Pedro",
+  "persPergunta": "Personalizar com o nome?",
+  "descricao": [
+   "Deixe sua festa Fazendinha ainda mais encantadora! Kit com 20 enfeites de mesa em formato de trator, com o nome escolhido, em MDF laminado com toque rústico e delicado.",
+   "## Principais benefícios",
+   "- Personalização com o nome desejado",
+   "- Tema Fazendinha que encanta crianças e adultos",
+   "- MDF laminado resistente e com ótimo acabamento",
+   "- Ideal para mesa principal, doces e lembranças",
+   "- Fácil montagem e utilização",
+   "## Características técnicas",
+   "- Altura: 12 cm",
+   "- Largura: 17 cm",
+   "- Material: MDF laminado",
+   "- Quantidade: kit com 20 unidades",
+   "## Ideal para",
+   "- Aniversários, chá de bebê e mesversários",
+   "- Festas Fazendinha e Trator",
+   "- Decoradores e organizadores de eventos"
+  ],
+  "cod": "COD52",
+  "foto": "fotos/cod52_enfeite_mesa_trator-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod52_enfeite_mesa_trator-f2.jpg"
+  ]
+ },
+ {
+  "id": 93,
+  "codigo": "cod53_kit_3_plaquinhas_biblicas",
+  "nome": "Kit 3 Plaquinhas Decorativas Frases Bíblicas Cristãs com Cordinha",
+  "nomeCompleto": "COD53 - Kit 3 Plaquinhas Decorativas MDF Frases Bíblicas Cristãs – Decoração de Parede com Cordinha",
+  "categoria": "Placas e frases",
+  "personalizavel": false,
+  "medidas": "Cada plaquinha: 25 x 10 cm · Montado: 42 x 25 cm",
+  "descricao": [
+   "Leve a Palavra de Deus e paz para o seu lar com elegância! Kit com 3 plaquinhas decorativas cristãs, delicadas e cheias de significado, para renovar a decoração e manter as bênçãos sempre presentes.",
+   "## Escolha a sua mensagem de fé",
+   "- Várias opções de versículos e frases cristãs, direto nas variações",
+   "## Especificações técnicas",
+   "- Material: MDF de alta resistência com 3 mm de espessura",
+   "- Acabamento: corte a laser de alta precisão, bordas limpas e estampa adesiva de alta definição",
+   "- As peças já vão unidas por corda de sisal de 6 mm, prontas para pendurar",
+   "- Não acompanha o gancho de parede",
+   "## Medidas",
+   "- Cada plaquinha: 25 cm de comprimento x 10 cm de altura",
+   "- Espaçamento entre as peças: aprox. 2 cm",
+   "- Medida total montada (com a corda): 42 cm de altura x 25 cm de largura",
+   "## Onde usar",
+   "- Salas, quartos, hall de entrada, corredores ou cantinhos de oração",
+   "- Presente para amigos, família e chá de casa nova"
+  ],
+  "cod": "COD53",
+  "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod53_kit_3_plaquinhas_biblicas-f2.jpg",
+   "fotos/cod53_kit_3_plaquinhas_biblicas-f3.jpg"
+  ],
+  "variacoes": [
+   {
+    "n": 1,
+    "nome": "O SENHOR É MEU PASTOR – SALMO 23",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v1.jpg"
+   },
+   {
+    "n": 2,
+    "nome": "A FÉ MOVE MONTANHAS – MATEUS 17:20",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v2.jpg"
+   },
+   {
+    "n": 3,
+    "nome": "QUEM PLANTA FÉ COLHE MILAGRES",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v3.jpg"
+   },
+   {
+    "n": 4,
+    "nome": "TUDO POSSO NAQUELE QUE ME FORTALECE – FILIPENSES 4:13",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v4.jpg"
+   },
+   {
+    "n": 5,
+    "nome": "BEM-VINDO! AO ENTRAR DEUS TE ABENÇOE",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v5.jpg"
+   },
+   {
+    "n": 6,
+    "nome": "EU E A MINHA CASA SERVIREMOS AO SENHOR – JOSUÉ 24:15",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v6.jpg"
+   },
+   {
+    "n": 7,
+    "nome": "NUNCA FOI SORTE, SEMPRE FOI DEUS",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v7.jpg"
+   },
+   {
+    "n": 8,
+    "nome": "DEUS É O NOSSO REFÚGIO E FORTALEZA – SALMO 46:1",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v8.jpg"
+   },
+   {
+    "n": 9,
+    "nome": "O CHORO PODE DURAR UMA NOITE – SALMOS 30:5",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v9.jpg"
+   },
+   {
+    "n": 10,
+    "nome": "AQUI TEM DEUS EM CADA DETALHE",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v10.jpg"
+   },
+   {
+    "n": 11,
+    "nome": "CONSAGRE AO SENHOR TUDO O QUE FAZES – PROVÉRBIOS 16:3",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v11.jpg"
+   },
+   {
+    "n": 12,
+    "nome": "ELE DÁ FORÇA AO CANSADO – ISAÍAS 40:29",
+    "foto": "fotos/cod53_kit_3_plaquinhas_biblicas-v12.jpg"
+   }
+  ]
+ },
+ {
+  "id": 94,
+  "codigo": "cod54_prateleira_coroa",
+  "nome": "Kit 3 Prateleiras Coroa Decorativa em MDF Laminado",
+  "nomeCompleto": "COD54 - Prateleira Coroa Decorativa MDF Laminado – Kit com 3 Tamanhos para Quarto Infantil",
+  "categoria": "Prateleiras",
+  "personalizavel": false,
+  "medidas": "Coroa G 53 x 30 cm · M 37 x 23,5 cm · P 30 x 17,5 cm",
+  "descricao": [
+   "Transforme o quarto do seu pequeno em um verdadeiro reino encantado! Kit de prateleiras em formato de coroa, em 3 tamanhos, para organizar e decorar ao mesmo tempo.",
+   "## Principais benefícios",
+   "- Design em formato de coroa que deixa o ambiente mais sofisticado",
+   "- Ajuda a organizar objetos decorativos",
+   "- Ótima para quarto de bebê, menino ou menina",
+   "- MDF laminado de alta qualidade e ótimo acabamento",
+   "- Fácil instalação na parede",
+   "## Medidas",
+   "- Coroa G: altura 30 cm, largura 53 cm, base 35 x 10 cm",
+   "- Coroa M: altura 23,5 cm, largura 37 cm, base 24 x 10 cm",
+   "- Coroa P: altura 17,5 cm, largura 30 cm, base 18 x 10 cm",
+   "## Conteúdo da embalagem",
+   "- 01 prateleira Coroa G",
+   "- 01 prateleira Coroa M",
+   "- 01 prateleira Coroa P",
+   "- Fita dupla face para os itens que necessitam instalação com adesivação",
+   "## Atenção",
+   "- Os itens decorativos das fotos não acompanham o produto."
+  ],
+  "cod": "COD54",
+  "foto": "fotos/cod54_prateleira_coroa-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod54_prateleira_coroa-f2.jpg",
+   "fotos/cod54_prateleira_coroa-f3.jpg"
+  ]
+ },
+ {
+  "id": 95,
+  "codigo": "cod55_kit_palavras_fe_familia_gratidao",
+  "nome": "Kit 3 Palavras Fé, Família e Gratidão em MDF",
+  "nomeCompleto": "COD55 - Kit 3 Palavras em MDF Decorativo Família, Fé e Gratidão",
+  "categoria": "Placas e frases",
+  "personalizavel": false,
+  "medidas": "Cada palavra: 31 x 12 cm",
+  "descricao": [
+   "Deixe seu ambiente mais acolhedor e cheio de significado com este kit decorativo em MDF, com as palavras “Fé”, “Família” e “Gratidão”.",
+   "## Destaques",
+   "- Kit com 3 palavras decorativas",
+   "- Design moderno e cheio de significado",
+   "- Ótima opção para presente",
+   "## Medidas (aproximadas de cada palavra)",
+   "- Comprimento: 31 cm",
+   "- Altura: 12 cm",
+   "## Especificações",
+   "- Material: MDF de alta qualidade",
+   "- Quantidade: 3 peças (Fé, Família e Gratidão)",
+   "## Ideal para",
+   "- Salas, quartos, escritórios, halls de entrada, eventos ou ambientes religiosos"
+  ],
+  "cod": "COD55",
+  "foto": "fotos/cod55_kit_palavras_fe_familia_gratidao-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod55_kit_palavras_fe_familia_gratidao-f2.jpg",
+   "fotos/cod55_kit_palavras_fe_familia_gratidao-f3.jpg",
+   "fotos/cod55_kit_palavras_fe_familia_gratidao-f4.jpg"
+  ]
+ },
+ {
+  "id": 96,
+  "codigo": "cod56_kit_10_caixas_ferramentas",
+  "nome": "Kit 10 Caixas de Ferramentas Lembrancinha em MDF",
+  "nomeCompleto": "COD56 - Kit com 10 Unidades Caixas de Ferramentas Lembrancinhas Decoração – Presente Dia dos Pais",
+  "categoria": "Lembrancinhas",
+  "personalizavel": false,
+  "medidas": "21 x 11 x 20 cm (comprimento x largura x altura)",
+  "descricao": [
+   "Lembrancinha criativa e funcional para o Dia dos Pais, feita em MDF com acabamento rústico e corte a laser. Pode organizar utensílios, chaves de fenda, parafusos, materiais de artesanato ou até doces e bebidas.",
+   "## Estrutura",
+   "- MDF de alta qualidade com 2,8 mm de espessura",
+   "- Pegador reforçado em MDF de 6 mm, mais firme e durável",
+   "## Personalização",
+   "- Pode ser pintada, envernizada ou decorada com adesivos",
+   "## Detalhes do produto",
+   "- Quantidade por embalagem: 10 unidades",
+   "- Dimensões: 21 cm (comprimento) x 11 cm (largura) x 20 cm (altura)",
+   "## Envio e montagem",
+   "- Enviada desmontada, o que facilita o transporte e reduz o frete",
+   "- Montagem simples com cola branca escolar ou de secagem rápida (cola não inclusa)",
+   "## Conservação",
+   "- Evite contato com água; limpe com pano seco ou levemente umedecido"
+  ],
+  "cod": "COD56",
+  "foto": "fotos/cod56_kit_10_caixas_ferramentas-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod56_kit_10_caixas_ferramentas-f2.jpg"
+  ]
+ },
+ {
+  "id": 97,
+  "codigo": "cod57_kit_10_cachepos_encanto",
+  "nome": "Kit 10 Cachepôs Encanto em MDF Cru para Centro de Mesa",
+  "nomeCompleto": "COD57 - Kit com 10 Encanto Cachepôs MDF Cru para Centro de Mesa – Festa, Aniversário e Casamento",
+  "categoria": "Casamento e festas",
+  "personalizavel": false,
+  "medidas": "14 x 10 x 18 cm (altura x largura x comprimento)",
+  "descricao": [
+   "Transforme sua decoração em um verdadeiro encanto! Os cachepôs em MDF deixam a mesa principal e as mesas dos convidados mais bonitas e organizadas, para festas infantis, aniversários, chás revelação, casamentos e eventos especiais.",
+   "## Principais benefícios",
+   "- Deixa a decoração mais bonita e sofisticada",
+   "- Ideal para centro de mesa, doces, lembrancinhas e brindes",
+   "- MDF de alta qualidade com excelente acabamento",
+   "- Estrutura resistente e fácil de montar",
+   "## Características técnicas",
+   "- Altura: 14 cm",
+   "- Largura: 10 cm",
+   "- Comprimento: 18 cm",
+   "- Material: MDF cru",
+   "- Quantidade: kit com 10 unidades",
+   "## Ideal para",
+   "- Festas infantis, aniversários, casamentos, chá de bebê e chá revelação",
+   "- Arranjos com flores artificiais, doces e lembrancinhas"
+  ],
+  "cod": "COD57",
+  "foto": "fotos/cod57_kit_10_cachepos_encanto-geral.jpg"
+ },
+ {
+  "id": 98,
+  "codigo": "cod58_cachepo_castelo_princesa",
+  "nome": "Kit Centro de Mesa Castelo da Princesa Cachepô em MDF Cru",
+  "nomeCompleto": "COD58 - Kit Centro de Mesa Castelo da Princesa Cachepô – Aniversários e Festas MDF Cru",
+  "categoria": "Casamento e festas",
+  "personalizavel": false,
+  "medidas": "15 x 8 x 14 cm (altura x largura x comprimento)",
+  "descricao": [
+   "Cachepô Castelo da Princesa em MDF cru, peça delicada e charmosa para complementar a decoração de festas de aniversário. MDF de 3 mm com corte a laser de alta precisão, com design que destaca a elegância clássica dos castelos de princesa.",
+   "## Medidas",
+   "- Altura: 15 cm",
+   "- Largura: 8 cm",
+   "- Comprimento: 14 cm",
+   "## Envio e montagem",
+   "- Enviado desmontado, para um envio mais econômico e seguro",
+   "- Montagem simples: encaixe as peças e cole com cola branca escolar"
+  ],
+  "cod": "COD58",
+  "foto": "fotos/cod58_cachepo_castelo_princesa-geral.jpg",
+  "fotosExtra": [
+   "fotos/cod58_cachepo_castelo_princesa-f2.jpg",
+   "fotos/cod58_cachepo_castelo_princesa-f3.jpg"
   ]
  }
 ];
