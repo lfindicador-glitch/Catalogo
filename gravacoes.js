@@ -96,5 +96,13 @@
       enviar(['Tipo: gravação no material do cliente', 'Material: ' + sel.material, 'Peça: ' + f.peca.value.trim(), 'Área a gravar: ' + (f.med.value.trim() || '—')], f); } }));
   }
 
-  telaCliente();
+  function mostrar(qual) {
+    aba = qual;
+    document.getElementById('aba-prontas').setAttribute('aria-selected', String(qual === 'prontas'));
+    document.getElementById('aba-cliente').setAttribute('aria-selected', String(qual === 'cliente'));
+    (qual === 'prontas' ? telaProntas : telaCliente)();
+  }
+  document.getElementById('aba-prontas').addEventListener('click', function () { mostrar('prontas'); });
+  document.getElementById('aba-cliente').addEventListener('click', function () { mostrar('cliente'); });
+  if (!D.PRONTAS.length) { document.querySelector('.abas').hidden = true; mostrar('cliente'); } else mostrar('prontas');
 })();
