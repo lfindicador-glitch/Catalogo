@@ -11,3 +11,5 @@
 .aviso-nao:empty{display:none}
 .grav-foto{margin-bottom:0}
 .grav-sel{display:flex;align-items:center;gap:8px;font-weight:800;color:var(--brand-d)}
+
+.alas{display:flex;gap:8px;flex-wrap:wrap;padding-block:10px}.alas .chip{text-decoration:none;display:inline-flex;align-items:center}

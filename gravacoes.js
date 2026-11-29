@@ -104,5 +104,5 @@
   }
   document.getElementById('aba-prontas').addEventListener('click', function () { mostrar('prontas'); });
   document.getElementById('aba-cliente').addEventListener('click', function () { mostrar('cliente'); });
-  mostrar('prontas');
+  if (!D.PRONTAS.length) { document.querySelector('.abas').hidden = true; mostrar('cliente'); } else mostrar('prontas');
 })();

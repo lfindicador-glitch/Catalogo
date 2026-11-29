@@ -4,17 +4,7 @@
 // 1) PEÇAS PRONTAS PARA GRAVAR (produtos que você já tem em estoque).
 //    Para cada peça, copie um bloco { ... } e preencha. "foto" é opcional (ex.: "fotos/grav-chaveiro-aco.jpg").
 window.GRAVACOES = {
-  PRONTAS: [
-    // {
-    //   id: "chaveiro-aco",
-    //   nome: "Chaveiro de aço para gravar",
-    //   material: "Aço",
-    //   medidas: "4 x 2 cm",
-    //   foto: "",
-    //   descricao: "Chaveiro de aço inox, pronto para receber nome, frase ou logotipo.",
-    //   rotulo: "O que gravar (nome, frase ou arte)"
-    // }
-  ],
+  PRONTAS: [],
 
   // 2) MATERIAIS QUE O CLIENTE PODE TRAZER
   MATERIAIS: [
