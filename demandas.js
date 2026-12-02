@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.CONFIG || {}, SB = CFG.SUPABASE || {}, raiz = document.getElementById('dem'), SESSAO = 'cec_sessao_demandas';
-  var E = { lista: [], tela: 'dash', filtro: 'pendente', busca: '', erro: '', filtroProd: 'aguardando', buscaProd: '', baseProd: 'pedido',
+  var E = { lista: [], tela: 'quadro', filtroQd: 'abertos', buscaQd: '', aberto: null, edit: null, aviso: '', filtro: 'pendente', busca: '', erro: '', filtroProd: 'aguardando', buscaProd: '', baseProd: 'pedido',
     perDash: { tipo: '30d' }, per: { tipo: 'todos' }, perEnt: { tipo: 'todos' }, perProd: { tipo: 'todos' } };
   var SVG_CAL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
@@ -118,9 +118,17 @@
     if (novo === 'produzido') return { producao: novo, produzido_em: d.produzido_em || agora, entregue_em: null };
     return { producao: novo, produzido_em: d.produzido_em || agora, entregue_em: agora };
   }
+  /* situação única, para o quadro: aprovar -> pendente -> pronto -> entregue */
+  var SIT_ROT = { aprovar: 'Aguardando aprovação', pendente: 'Pendente', pronto: 'Pronto · falta entregar', entregue: 'Entregue', reprovado: 'Reprovado' };
+  function sitDe(d) {
+    if (d.status === 'reprovado') return 'reprovado';
+    if (d.status === 'pendente') return 'aprovar';
+    var p = prodDe(d); return p === 'entregue' ? 'entregue' : p === 'produzido' ? 'pronto' : 'pendente';
+  }
+  function unidades(n) { n = +n || 0; return n + (n === 1 ? ' unidade' : ' unidades'); }
   function erroSalvar(e) {
     if (e.message === 'sessao') { telaLogin(); return; }
-    E.erro = (e.message === 'http 400') ? 'O banco ainda não tem os campos novos. Rode os arquivos supabase_atualizacao_1.sql e supabase_atualizacao_2.sql no SQL Editor do Supabase (veja o LEIA-ME).' : 'Não foi possível salvar agora. Confira a internet e tente de novo.';
+    E.erro = (e.message === 'http 400' || e.message === 'http 401' || e.message === 'http 42501') ? 'O banco ainda não está preparado para isso. Rode o arquivo supabase_atualizacao_3.sql no SQL Editor do Supabase (veja o LEIA-ME).' : 'Não foi possível salvar agora. Confira a internet e tente de novo.';
     desenhar();
   }
   function patch(d, campos) {
@@ -139,7 +147,8 @@
         h('div', null,
           h('b', { text: i.qtd + '× ' + i.nome }),
           i.variacao ? h('span', { text: 'Variação: ' + i.variacao }) : null,
-          h('span', { text: 'Cor: ' + (i.cor || 'a combinar') + (i.cod ? ' · ' + i.cod : '') }),
+          (i.manual && !i.cor) ? (i.cod ? h('span', { text: i.cod }) : null) : h('span', { text: 'Cor: ' + (i.cor || 'a combinar') + (i.cod ? ' · ' + i.cod : '') }),
+          i.detalhe ? h('span', { text: i.detalhe }) : null,
           i.pers ? h('span', { class: 'grav', text: 'Gravar: ' + i.pers }) : null,
           i.medidas ? h('span', { text: 'Medidas: ' + i.medidas }) : null)));
     });
@@ -185,13 +194,14 @@
     var hoje = chave(hojeD()), atraso = d.entrega_prevista && d.entrega_prevista < hoje && d.status !== 'reprovado' && !(d.status === 'aprovado' && prodDe(d) === 'entregue');
     return h('article', { class: 'dm ' + d.status },
       h('div', { class: 'dm-topo' },
-        h('div', null, h('div', { class: 'dm-cliente', text: d.cliente }), h('div', { class: 'dm-meta', text: 'Solicitado em ' + dataBr(d.criado_em) + (d.numero ? ' · ' + d.numero : '') })),
+        h('div', null, h('div', { class: 'dm-cliente', text: d.cliente }), h('div', { class: 'dm-meta', text: 'Solicitado em ' + dataBr(d.criado_em) + (d.numero ? ' · ' + d.numero : '') + (d.origem ? ' · ' + d.origem : '') })),
         h('div', { class: 'dm-selos' }, h('span', { class: 'selo ' + d.status, text: rotuloStatus(d) }),
           d.status === 'aprovado' ? h('span', { class: 'selo p-' + prodDe(d), text: rotuloProd(d) }) : null,
           d.entrega_prevista ? h('span', { class: 'selo entrega' + (atraso ? ' atraso' : ''), text: 'Entrega ' + dataCurta(d.entrega_prevista) + (atraso ? ' · atrasada' : '') }) : null)),
       itens,
       d.obs ? h('div', { class: 'dm-obs' }, h('b', { text: 'Observação do cliente: ' }), d.obs) : null,
       blocoNota, blocoEnt, acoes, pag, prod,
+      h('button', { type: 'button', class: 'btn btn-sec', text: 'Editar pedido (itens, quantidades, cliente)', onclick: function () { E.edit = d; E.tela = 'novo'; desenhar(); window.scrollTo(0, 0); } }),
       h('button', { type: 'button', class: 'link-mini', text: 'Excluir esta demanda', onclick: function () {
         if (!confirm('Excluir a demanda de ' + d.cliente + '? Isso não pode ser desfeito.')) return;
         api('demandas?id=eq.' + encodeURIComponent(d.id), { method: 'DELETE' }).then(function () { E.lista = E.lista.filter(function (x) { return x.id !== d.id; }); desenhar(); }, function () { E.erro = 'Não foi possível excluir agora.'; desenhar(); });
@@ -201,8 +211,8 @@
   /* ---------- telas ---------- */
   function navegacao() {
     var nav = h('nav', { class: 'nav', 'aria-label': 'Telas' });
-    [['dash', 'Dashboard'], ['dem', 'Demandas'], ['prod', 'Produção'], ['ent', 'Entregas']].forEach(function (t) {
-      nav.appendChild(h('button', { type: 'button', class: 'nav-btn', 'aria-current': E.tela === t[0] ? 'page' : null, text: t[1], onclick: function () { E.tela = t[0]; desenhar(); } }));
+    [['quadro', 'Quadro'], ['dash', 'Dashboard'], ['dem', 'Demandas'], ['prod', 'Produção'], ['ent', 'Entregas']].forEach(function (t) {
+      nav.appendChild(h('button', { type: 'button', class: 'nav-btn', 'aria-current': E.tela === t[0] ? 'page' : null, text: t[1], onclick: function () { E.tela = t[0]; E.edit = null; desenhar(); } }));
     });
     return nav;
   }
@@ -372,11 +382,165 @@
     return t;
   }
 
+
+  /* ---------- Quadro: Gestão à Vista (pedidos pendentes de entrega) ---------- */
+  var QD_ABAS = [['abertos', 'Pendentes de entrega'], ['pendente', 'A produzir'], ['pronto', 'Prontos'], ['aprovar', 'A aprovar'], ['entregue', 'Entregues']];
+  var SVG_REL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  function textoBusca(d) { return (d.cliente + ' ' + (d.numero || '') + ' ' + (d.origem || '') + ' ' + (d.obs || '') + ' ' + (d.obs_combinadas || '') + ' ' + (d.itens || []).map(function (i) { return i.nome + ' ' + (i.cod || '') + ' ' + (i.variacao || '') + ' ' + (i.detalhe || ''); }).join(' ')).toLowerCase(); }
+  function noQuadro(d, aba) {
+    var s = sitDe(d);
+    if (aba === 'abertos') return s === 'pendente' || s === 'pronto';
+    return s === aba;
+  }
+  function avancar(d) {
+    var s = sitDe(d);
+    if (s === 'pendente') return mudar(d, camposProd(d, 'produzido'));
+    if (s === 'pronto') { if (!confirm('Marcar o pedido de ' + d.cliente + ' como ENTREGUE ao cliente?')) return; return mudar(d, camposProd(d, 'entregue')); }
+    E.aberto = E.aberto === d.id ? null : d.id; desenhar();
+  }
+  function telaQuadro() {
+    var t = h('div', { class: 'tela quadro' }), q = E.buscaQd.trim().toLowerCase();
+    var topo = h('div', { class: 'qd-barra' },
+      h('button', { type: 'button', class: 'btn btn-pri', text: '+ Novo pedido', onclick: function () { E.edit = null; E.tela = 'novo'; desenhar(); window.scrollTo(0, 0); } }),
+      h('button', { type: 'button', class: 'btn btn-sec', text: 'Imprimir quadro', onclick: function () { window.print(); } }),
+      h('button', { type: 'button', class: 'btn btn-sec', text: 'Tela cheia', onclick: function () { var el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); } }));
+    var abas = h('div', { class: 'abas', role: 'group', 'aria-label': 'Filtrar o quadro' });
+    QD_ABAS.forEach(function (a) {
+      var n = E.lista.filter(function (d) { return noQuadro(d, a[0]); }).length;
+      abas.appendChild(h('button', { type: 'button', class: 'aba', 'data-q': a[0], 'aria-pressed': String(E.filtroQd === a[0]), onclick: function () { E.filtroQd = a[0]; desenhar(); } }, a[1], h('span', { class: 'n', text: String(n) })));
+    });
+    var busca = h('input', { class: 'campo', type: 'search', placeholder: 'Buscar por cliente, produto ou número', value: E.buscaQd, 'aria-label': 'Buscar no quadro' });
+    busca.addEventListener('input', function () { E.buscaQd = busca.value; desenharQuadro(); });
+    var v = E.lista.filter(function (d) { return noQuadro(d, E.filtroQd) && (!q || textoBusca(d).indexOf(q) >= 0); });
+    v.sort(function (a, b) {
+      if (E.filtroQd === 'entregue') return (b.entregue_em || b.criado_em) < (a.entregue_em || a.criado_em) ? -1 : 1;
+      var ea = a.entrega_prevista || '9999-99-99', eb = b.entrega_prevista || '9999-99-99';
+      return ea !== eb ? (ea < eb ? -1 : 1) : (a.criado_em < b.criado_em ? -1 : 1);
+    });
+    E.vistos = v;
+    add(t, [topo, abas, busca,
+      h('div', { class: 'qd-folha' },
+        h('div', { class: 'qd-titulo' }, h('div', { class: 'qd-marca' }, h('img', { src: 'assets/logo.jpg', alt: '', width: 44, height: 44 }), h('b', { text: 'Gestão à Vista' })),
+          h('div', { class: 'qd-sub', text: 'Pedidos – ' + (QD_ABAS.filter(function (a) { return a[0] === E.filtroQd; })[0] || ['', ''])[1] })),
+        h('div', { class: 'qd-cab', 'aria-hidden': 'true' }, h('span', { text: 'Nº' }), h('span', { text: 'Cliente / Pedido' }), h('span', { class: 'qd-cab-it' }, h('i', { text: 'Itens do Pedido' }), h('i', { text: 'Quantidade' })), h('span', { text: 'Status' })),
+        h('div', { id: 'qd-lista', class: 'qd-lista' }))]);
+    return t;
+  }
+  function desenharQuadro() { E.buscaQdAtiva = true; var alvo = document.getElementById('qd-lista'); if (!alvo) return; alvo.textContent = ''; var q = E.buscaQd.trim().toLowerCase();
+    var v = E.lista.filter(function (d) { return noQuadro(d, E.filtroQd) && (!q || textoBusca(d).indexOf(q) >= 0); });
+    v.sort(function (a, b) {
+      if (E.filtroQd === 'entregue') return (b.entregue_em || b.criado_em) < (a.entregue_em || a.criado_em) ? -1 : 1;
+      var ea = a.entrega_prevista || '9999-99-99', eb = b.entrega_prevista || '9999-99-99';
+      return ea !== eb ? (ea < eb ? -1 : 1) : (a.criado_em < b.criado_em ? -1 : 1);
+    });
+    if (!v.length) { alvo.appendChild(h('p', { class: 'vazio', text: E.lista.length ? 'Nenhum pedido nesta lista.' : 'Ainda não há pedidos. Toque em “+ Novo pedido”.' })); return; }
+    var hoje = chave(hojeD());
+    v.forEach(function (d, idx) {
+      var s = sitDe(d), atraso = d.entrega_prevista && d.entrega_prevista < hoje && (s === 'pendente' || s === 'pronto' || s === 'aprovar');
+      var itens = h('div', { class: 'qd-itens' });
+      (d.itens || []).forEach(function (i) {
+        var det = [i.variacao ? 'Variação: ' + i.variacao : '', i.manual ? '' : (i.cor ? 'Cor: ' + i.cor : ''), i.detalhe || '', i.pers ? 'Gravar: ' + i.pers : ''].filter(Boolean).join(' · ');
+        itens.appendChild(h('div', { class: 'qd-it' },
+          h('div', { class: 'qd-it-nome' }, i.foto ? h('img', { src: i.foto, alt: '', loading: 'lazy' }) : h('span', { class: 'qd-bolinha', 'aria-hidden': 'true' }),
+            h('span', null, h('b', { text: (i.cod ? i.cod + ' · ' : '') + i.nome }), det ? h('small', { text: det }) : null)),
+          h('div', { class: 'qd-qtd', text: unidades(i.qtd) })));
+      });
+      var chip = h('button', { type: 'button', class: 'qd-status s-' + s + (atraso ? ' atraso' : ''), 'aria-label': SIT_ROT[s] + (s === 'pendente' ? '. Toque para marcar como pronto.' : s === 'pronto' ? '. Toque para marcar como entregue.' : '. Toque para abrir.'), onclick: function () { avancar(d); } });
+      chip.innerHTML = s === 'pendente' || s === 'aprovar' ? SVG_REL : '';
+      chip.appendChild(h('span', { text: SIT_ROT[s] }));
+      var dica = s === 'pendente' ? 'Toque → Pronto' : s === 'pronto' ? 'Toque → Entregue' : '';
+      var linha = h('div', { class: 'qd-linha' + (E.aberto === d.id ? ' aberta' : '') },
+        h('div', { class: 'qd-n', text: pad(idx + 1) }),
+        h('button', { type: 'button', class: 'qd-cli', 'aria-expanded': String(E.aberto === d.id), onclick: function () { E.aberto = E.aberto === d.id ? null : d.id; desenhar(); } },
+          h('b', { text: d.cliente }), d.origem ? h('small', { text: d.origem }) : null,
+          d.entrega_prevista ? h('small', { class: atraso ? 'atraso' : '', text: 'Entrega ' + dataCurta(d.entrega_prevista) + (atraso ? ' · atrasada' : '') }) : null),
+        itens, h('div', { class: 'qd-st' }, chip, dica ? h('small', { text: dica }) : null));
+      alvo.appendChild(linha);
+      if (E.aberto === d.id) alvo.appendChild(h('div', { class: 'qd-detalhe' }, cartao(d)));
+    });
+  }
+
+  /* ---------- Novo pedido / editar pedido (lançamento manual) ---------- */
+  var ORIGENS = ['Loja física', 'WhatsApp', 'Shopee', 'Instagram', 'Catálogo', 'Outro'];
+  function catalogo() { return (window.PRODUTOS || []).map(function (p) { return { rot: (p.cod ? p.cod + ' · ' : '') + p.nome, nome: p.nome, cod: p.cod || '', foto: p.foto || '' }; }); }
+  function novoId() { try { if (window.crypto && crypto.randomUUID) return crypto.randomUUID(); } catch (e) { /* segue */ } return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, function (c) { var r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }); }
+  function telaNovo() {
+    var ed = E.edit, cat = catalogo(), porRot = {}; cat.forEach(function (p) { porRot[p.rot] = p; });
+    var t = h('div', { class: 'tela' }), f = h('form', { class: 'login novo-ped', novalidate: 'novalidate' });
+    var dl = h('datalist', { id: 'dl-cat' }); cat.forEach(function (p) { dl.appendChild(h('option', { value: p.rot })); });
+    var cliente = h('input', { class: 'campo', id: 'n-cli', type: 'text', maxlength: 80, placeholder: 'Ex.: Simone Hospital', value: ed ? ed.cliente : '' });
+    var origem = h('select', { class: 'campo', id: 'n-ori' }); origem.appendChild(h('option', { value: '', text: '—' }));
+    ORIGENS.forEach(function (o) { origem.appendChild(h('option', { value: o, text: o })); }); if (ed && ed.origem) origem.value = ed.origem; else if (!ed) origem.value = 'Loja física';
+    var linhas = h('div', { class: 'n-itens', id: 'n-itens' });
+    function detTexto(i) { return [i.variacao ? 'Variação: ' + i.variacao : '', (i.manual || !i.cor) ? '' : 'Cor: ' + i.cor, i.detalhe || '', i.pers ? 'Gravar: ' + i.pers : ''].filter(Boolean).join(' · '); }
+    function linha(i) {
+      var prod = h('input', { class: 'campo n-prod', type: 'text', list: 'dl-cat', placeholder: 'Produto (escolha da lista ou digite)', 'aria-label': 'Produto', value: i ? ((i.cod ? i.cod + ' · ' : '') + i.nome) : '' });
+      var qtd = h('input', { class: 'campo n-qtd', type: 'number', min: 1, max: 9999, inputmode: 'numeric', 'aria-label': 'Quantidade', value: i ? i.qtd : 1 });
+      var det = h('input', { class: 'campo n-det', type: 'text', maxlength: 160, placeholder: 'Detalhes: variação, cor, nome a gravar…', 'aria-label': 'Detalhes do item', value: i ? detTexto(i) : '' });
+      var li = h('div', { class: 'n-it' }, prod, qtd, det, h('button', { type: 'button', class: 'btn btn-sec n-rm', 'aria-label': 'Remover item', text: '✕', onclick: function () { if (linhas.children.length > 1) li.remove(); else { prod.value = ''; det.value = ''; qtd.value = 1; } } }));
+      li._orig = i || null; li._txt = prod.value; li._det = det.value;
+      return li;
+    }
+    ((ed && ed.itens && ed.itens.length) ? ed.itens : [null]).forEach(function (i) { linhas.appendChild(linha(i)); });
+    var maisItem = h('button', { type: 'button', class: 'btn btn-sec', id: 'n-mais', text: '+ Adicionar outro item', onclick: function () { linhas.appendChild(linha(null)); } });
+    var entrega = h('input', { class: 'campo', id: 'n-ent', type: 'date', value: ed && ed.entrega_prevista ? ed.entrega_prevista : '' });
+    var sit = h('select', { class: 'campo', id: 'n-sit' }, h('option', { value: 'aprovado', text: 'Pedido fechado (vai para produção)' }), h('option', { value: 'pendente', text: 'Orçamento (ainda a aprovar)' }));
+    var pag = h('select', { class: 'campo', id: 'n-pag' }, h('option', { value: '', text: 'Ainda não pago' }), h('option', { value: '50', text: '50% pago' }), h('option', { value: '100', text: '100% pago' }));
+    var obs = h('textarea', { class: 'campo', id: 'n-obs', maxlength: 300, rows: 2, placeholder: 'Observação do pedido (opcional)' }); obs.value = ed && ed.obs ? ed.obs : '';
+    var erro = h('p', { class: 'msg-dem', role: 'alert', hidden: true });
+    var salvar = h('button', { type: 'submit', class: 'btn btn-pri btn-grande', id: 'n-salvar', text: ed ? 'Salvar alterações' : 'Salvar pedido' });
+    var cancelar = h('button', { type: 'button', class: 'btn btn-sec', text: 'Cancelar', onclick: function () { E.edit = null; E.tela = 'quadro'; desenhar(); } });
+    var blocoSit = ed ? null : h('div', { class: 'n-duas' }, h('div', null, h('label', { for: 'n-sit', text: 'Situação inicial' }), sit), h('div', null, h('label', { for: 'n-pag', text: 'Pagamento' }), pag));
+    add(f, [h('h1', { text: ed ? 'Editar pedido' : 'Novo pedido' }),
+      h('p', { class: 'pequeno', text: ed ? 'Altere cliente, itens e quantidades. Aprovação, pagamento e produção continuam nos botões do pedido.' : 'Lance aqui um pedido que não veio pelo catálogo (loja física, WhatsApp, Shopee…).' }),
+      h('div', { class: 'n-duas' }, h('div', null, h('label', { for: 'n-cli', text: 'Cliente / pedido' }), cliente), h('div', null, h('label', { for: 'n-ori', text: 'Origem' }), origem)),
+      h('h2', { class: 'sec', text: 'Itens do pedido' }), dl, linhas, maisItem,
+      h('div', { class: 'n-duas' }, h('div', null, h('label', { for: 'n-ent', text: 'Previsão de entrega (opcional)' }), entrega), blocoSit ? blocoSit.firstChild : h('span')),
+      blocoSit ? h('div', { class: 'n-duas' }, blocoSit.lastChild, h('span')) : null,
+      h('label', { for: 'n-obs', text: 'Observação' }), obs, erro, h('div', { class: 'dm-acoes' }, salvar, cancelar)]);
+    f.addEventListener('submit', function (ev) {
+      ev.preventDefault(); erro.hidden = true;
+      var nome = cliente.value.trim(), itens = [], bad = '';
+      Array.prototype.forEach.call(linhas.children, function (li) {
+        var p = li.querySelector('.n-prod').value.trim(), q = parseInt(li.querySelector('.n-qtd').value, 10), dt = li.querySelector('.n-det').value.trim();
+        if (!p && !dt) return;
+        if (!p) { bad = 'Escolha ou digite o produto de cada item.'; return; }
+        if (!(q >= 1 && q <= 9999)) { bad = 'A quantidade de cada item deve ser de 1 a 9999.'; return; }
+        var o = li._orig, it;
+        if (o && p === li._txt && dt === li._det) { it = Object.assign({}, o, { qtd: q }); }  /* item não mexido: preserva tudo */
+        else {
+          var c = porRot[p];
+          it = c ? { nome: c.nome, cod: c.cod, foto: c.foto } : (o && p === li._txt ? { nome: o.nome, cod: o.cod || '', foto: o.foto || '' } : { nome: p });
+          it.qtd = q; it.manual = true; if (dt) it.detalhe = dt;
+        }
+        itens.push(it);
+      });
+      if (!nome) bad = 'Digite o nome do cliente ou do pedido.'; else if (!bad && !itens.length) bad = 'Coloque pelo menos um item.';
+      if (bad) { erro.textContent = bad; erro.hidden = false; return; }
+      var pecas = itens.reduce(function (s, i) { return s + i.qtd; }, 0), agora = new Date().toISOString();
+      salvar.disabled = true;
+      if (ed) {
+        patch(ed, { cliente: nome, origem: origem.value || null, obs: obs.value.trim() || null, entrega_prevista: entrega.value || null, itens: itens, pecas: pecas }).then(function () { E.edit = null; E.tela = 'quadro'; E.aberto = ed.id; E.aviso = 'Alterações salvas ✓'; desenhar(); }, function (e) { salvar.disabled = false; erroSalvar(e); });
+        return;
+      }
+      var fechado = sit.value === 'aprovado', dia = chave(new Date()).replace(/-/g, '').slice(2), n = E.lista.filter(function (d) { return d.numero && d.numero.indexOf('MAN-' + dia) === 0; }).length + 1;
+      var novo = { id: novoId(), numero: 'MAN-' + dia + '-' + n, cliente: nome, origem: origem.value || null, obs: obs.value.trim() || null, pecas: pecas, itens: itens,
+        status: fechado ? 'aprovado' : 'pendente', pagamento: fechado && pag.value ? pag.value : null, producao: 'aguardando', entrega_prevista: entrega.value || null, criado_em: agora, atualizado_em: agora };
+      api('demandas', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify(novo) }).then(function (r) {
+        E.lista.unshift((r && r[0]) || novo); E.tela = 'quadro'; E.filtroQd = fechado ? 'abertos' : 'aprovar'; E.buscaQd = ''; E.aviso = 'Pedido de ' + nome + ' salvo ✓'; desenhar();
+      }, function (e) { salvar.disabled = false; erroSalvar(e); });
+    });
+    t.appendChild(f); return t;
+  }
+
   function desenhar() {
     raiz.textContent = '';
     raiz.appendChild(navegacao());
     if (E.erro) raiz.appendChild(h('div', { class: 'msg-dem', role: 'alert', text: E.erro }));
-    raiz.appendChild(E.tela === 'dash' ? telaDashboard() : E.tela === 'ent' ? telaEntregas() : E.tela === 'prod' ? telaProducao() : telaDemandas());
+    raiz.classList.toggle('largo', E.tela === 'quadro');
+    if (E.aviso) { raiz.appendChild(h('div', { class: 'msg-ok', role: 'status', text: E.aviso })); E.aviso = ''; }
+    raiz.appendChild(E.tela === 'quadro' ? telaQuadro() : E.tela === 'novo' ? telaNovo() : E.tela === 'dash' ? telaDashboard() : E.tela === 'ent' ? telaEntregas() : E.tela === 'prod' ? telaProducao() : telaDemandas());
+    if (E.tela === 'quadro') desenharQuadro();
     if (E.tela === 'dem') desenharLista();
     if (E.tela === 'prod') desenharListaProd();
   }
@@ -409,7 +573,7 @@
   document.getElementById('b-sair').addEventListener('click', function () { gravarSessao(null); telaLogin(); });
   setInterval(function () {
     var a = document.activeElement; if (a && (a.tagName === 'TEXTAREA' || a.tagName === 'INPUT')) return;
-    if (!document.hidden && lerSessao() && document.querySelector('.nav')) carregar();
+    if (!document.hidden && E.tela !== 'novo' && lerSessao() && document.querySelector('.nav')) carregar();
   }, 60000);
 
   if (!SB.URL || !SB.CHAVE_PUBLICA) {
