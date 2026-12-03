@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.CONFIG || {}, SB = CFG.SUPABASE || {}, raiz = document.getElementById('dem'), SESSAO = 'cec_sessao_demandas';
-  var E = { lista: [], tela: 'quadro', filtroQd: 'abertos', buscaQd: '', aberto: null, edit: null, aviso: '', filtro: 'pendente', busca: '', erro: '', filtroProd: 'aguardando', buscaProd: '', baseProd: 'pedido',
+  var E = { lista: [], tela: 'quadro', filtroQd: 'abertos', buscaQd: '', pagQd: 'todos', perQd: { tipo: 'todos' }, aberto: null, edit: null, aviso: '', filtro: 'pendente', busca: '', erro: '', filtroProd: 'aguardando', buscaProd: '', baseProd: 'pedido',
     perDash: { tipo: '30d' }, per: { tipo: 'todos' }, perEnt: { tipo: 'todos' }, perProd: { tipo: 'todos' } };
   var SVG_CAL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>';
 
@@ -211,7 +211,7 @@
   /* ---------- telas ---------- */
   function navegacao() {
     var nav = h('nav', { class: 'nav', 'aria-label': 'Telas' });
-    [['quadro', 'Quadro'], ['dash', 'Dashboard'], ['dem', 'Demandas'], ['prod', 'Produção'], ['ent', 'Entregas']].forEach(function (t) {
+    [['quadro', 'Quadro'], ['dash', 'Dashboard']].forEach(function (t) {
       nav.appendChild(h('button', { type: 'button', class: 'nav-btn', 'aria-current': E.tela === t[0] ? 'page' : null, text: t[1], onclick: function () { E.tela = t[0]; E.edit = null; desenhar(); } }));
     });
     return nav;
@@ -313,148 +313,215 @@
     return t;
   }
 
-  function telaDashboard() {
-    var f = faixa(E.perDash), t = h('div', { class: 'tela' }), hoje = chave(hojeD());
-    var v = E.lista.filter(function (d) { return dentro(diaDe(d), f); });
-    var n = function (st) { return v.filter(function (d) { return d.status === st; }).length; };
-    var pend = n('pendente'), apr = n('aprovado'), rep = n('reprovado');
-    var decididos = apr + rep, taxa = decididos ? Math.round(apr * 100 / decididos) + '%' : '—';
-    var aprov = v.filter(function (d) { return d.status === 'aprovado'; });
-    var semPag = aprov.filter(function (d) { return !d.pagamento; }).length, p50 = aprov.filter(function (d) { return d.pagamento === '50'; }).length, p100 = aprov.filter(function (d) { return d.pagamento === '100'; }).length;
-    var pecas = v.reduce(function (s, d) { return s + (d.pecas || 0); }, 0);
-    var pAg = aprov.filter(function (d) { return prodDe(d) === 'aguardando'; }).length, pPr = aprov.filter(function (d) { return prodDe(d) === 'produzido'; }).length, pEn = aprov.filter(function (d) { return prodDe(d) === 'entregue'; }).length;
-    var entAtr = E.lista.filter(function (d) { return d.entrega_prevista && d.entrega_prevista < hoje && d.status === 'aprovado' && prodDe(d) !== 'entregue'; }).length;
-    var entProx = E.lista.filter(function (d) { return d.entrega_prevista && d.entrega_prevista >= hoje && d.entrega_prevista <= chave(somaDias(hojeD(), 6)) && d.status !== 'reprovado' && !(d.status === 'aprovado' && prodDe(d) === 'entregue'); }).length;
-    function kpi(num, rot, cls) { return h('div', { class: 'kpi' + (cls ? ' ' + cls : '') }, h('span', { class: 'kpi-n', text: String(num) }), h('span', { class: 'kpi-r', text: rot })); }
+  /* ---------- utilitários de valores ---------- */
+  function money(n) { return (+n || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }); }
+  function parseValor(s) { s = String(s == null ? '' : s).replace(/[^\d,.\-]/g, ''); if (!s) return 0; if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.'); var v = parseFloat(s); return isFinite(v) && v > 0 ? Math.round(v * 100) / 100 : 0; }
+  function subItem(i) { return Math.round((+i.valor || 0) * (+i.qtd || 0) * 100) / 100; }
+  function totalPedido(d) { return Math.round((d.itens || []).reduce(function (s, i) { return s + subItem(i); }, 0) * 100) / 100; }
+  function semValor(d) { return (d.itens || []).filter(function (i) { return !(+i.valor > 0); }).length; }
+  function unidades(n) { n = +n || 0; return n + (n === 1 ? ' unidade' : ' unidades'); }
+  /* dias úteis (seg-sex) depois da data de solicitação, até hoje (ou até a entrega) */
+  function diffDias(de, ate) {
+    var a = dePartes(de), b = dePartes(ate), corr = Math.round((b - a) / 86400000), uteis = 0, x = new Date(a.getTime());
+    for (var k = 0; k < corr && k < 3650; k++) { x.setDate(x.getDate() + 1); var w = x.getDay(); if (w !== 0 && w !== 6) uteis++; }
+    return { corridos: Math.max(corr, 0), uteis: uteis };
+  }
+  function achaProduto(i) {
+    var l = window.PRODUTOS || [];
+    for (var k = 0; k < l.length; k++) if (i.cod && l[k].cod === i.cod) return l[k];
+    for (k = 0; k < l.length; k++) if (l[k].nome === i.nome) return l[k];
+    return null;
+  }
+  function fotoDe(i) { if (i.foto) return i.foto; var p = achaProduto(i); return p ? p.foto : ''; }
+  function categoriaDe(i) { var p = achaProduto(i); return p && p.categoria ? p.categoria : 'Outros'; }
 
-    add(t, [h('h1', { text: 'Dashboard' }), h('div', { class: 'barra-filtros' }, seletorPeriodo(E.perDash, PRESETS_PASSADO, desenhar)),
-      h('div', { class: 'kpis' }, kpi(v.length, 'Pedidos no período'), kpi(pend, 'Pendentes', 'k-pend'), kpi(apr, 'Aprovados', 'k-apr'), kpi(rep, 'Reprovados', 'k-rep'),
-        kpi(taxa, 'Taxa de aprovação'), kpi(pecas, 'Peças pedidas'))]);
+  /* ---------- recibo ---------- */
+  var UN = ['zero', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez', 'onze', 'doze', 'treze', 'quatorze', 'quinze', 'dezesseis', 'dezessete', 'dezoito', 'dezenove'];
+  var DZ = ['', '', 'vinte', 'trinta', 'quarenta', 'cinquenta', 'sessenta', 'setenta', 'oitenta', 'noventa'];
+  var CT = ['', 'cento', 'duzentos', 'trezentos', 'quatrocentos', 'quinhentos', 'seiscentos', 'setecentos', 'oitocentos', 'novecentos'];
+  function ate999(n) {
+    if (n === 100) return 'cem'; var c = Math.floor(n / 100), r = n % 100, p = [];
+    if (c) p.push(CT[c]);
+    if (r) { if (r < 20) p.push(UN[r]); else { var dz = Math.floor(r / 10), u = r % 10; p.push(DZ[dz] + (u ? ' e ' + UN[u] : '')); } }
+    return p.join(' e ');
+  }
+  function extensoInt(n) {
+    if (n === 0) return 'zero';
+    var m = Math.floor(n / 1e6), mil = Math.floor((n % 1e6) / 1000), r = n % 1000, p = [];
+    if (m) p.push(ate999(m) + (m === 1 ? ' milhão' : ' milhões'));
+    if (mil) p.push(mil === 1 ? 'mil' : ate999(mil) + ' mil');
+    if (r) p.push(ate999(r));
+    return p.join(' e ');
+  }
+  function extensoReais(v) {
+    var c = Math.round(v * 100), r = Math.floor(c / 100), cs = c % 100, p = [];
+    if (r) p.push(extensoInt(r) + (r === 1 ? ' real' : (r % 1e6 === 0 ? ' de reais' : ' reais')));
+    if (cs) p.push(extensoInt(cs) + (cs === 1 ? ' centavo' : ' centavos'));
+    return p.join(' e ') || 'zero real';
+  }
+  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function gerarRecibo(d) {
+    var pct = d.pagamento === '100' ? 100 : d.pagamento === '50' ? 50 : 0;
+    if (!pct) { alert('Marque o pagamento como 50% ou 100% para gerar o recibo.'); return; }
+    var total = totalPedido(d);
+    if (!total) { alert('Preencha o valor unitário dos itens do pedido para gerar o recibo.'); return; }
+    var nome = prompt('Nome que vai no recibo (pode deixar em branco):', d.cliente || ''); if (nome === null) return; nome = nome.trim();
+    var pago = Math.round(total * pct) / 100, saldo = Math.round((total - pago) * 100) / 100;
+    var hoje = new Date().toLocaleDateString('pt-BR'), logo = new URL('assets/logo.jpg', location.href).href;
+    var linhas = (d.itens || []).map(function (i) { return '<tr><td>' + esc(i.nome) + (i.detalhe ? '<br><small>' + esc(i.detalhe) + '</small>' : (i.variacao ? '<br><small>Variação: ' + esc(i.variacao) + '</small>' : '')) + '</td><td class="n">' + (+i.qtd || 0) + '</td><td class="n">' + (+i.valor > 0 ? money(i.valor) : '—') + '</td><td class="n">' + (+i.valor > 0 ? money(subItem(i)) : '—') + '</td></tr>'; }).join('');
+    var tel = String(CFG.WHATSAPP || '').replace(/\D/g, ''), telF = tel.length >= 12 ? '(' + tel.slice(2, 4) + ') ' + tel.slice(4, 9) + '-' + tel.slice(9) : tel;
+    var ref = (d.numero || d.id.slice(0, 8)) + '-R' + pct;
+    var html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ' + pct + '% – ' + esc(nome || 'Corte e Cria Decor') + '</title><style>' +
+      'body{font-family:Nunito,Arial,sans-serif;color:#2b1d12;margin:0;background:#eee}.pg{max-width:760px;margin:16px auto;background:#fff;padding:32px 36px;box-shadow:0 2px 12px #0002}' +
+      '.top{display:flex;align-items:center;gap:16px;border-bottom:4px solid #BA5A14;padding-bottom:14px}.top img{width:84px;height:84px;object-fit:contain;border-radius:12px}.top h1{margin:0;font-size:1.5rem;color:#BA5A14}.top small{display:block;color:#6b5a4a}' +
+      'h2{text-align:center;margin:22px 0 4px;letter-spacing:.5px}.sub{text-align:center;color:#6b5a4a;margin:0 0 18px}.val{font-size:1.6rem;font-weight:800;text-align:center;border:2px solid #BA5A14;border-radius:12px;padding:10px;margin:14px 0}' +
+      'p{line-height:1.55}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}th,td{border-bottom:1px solid #e3d8c8;padding:7px 6px;text-align:left}th{background:#FFF1DE}.n{text-align:right;white-space:nowrap}small{color:#6b5a4a}' +
+      '.res{margin-left:auto;width:280px}.res td{border:0;padding:3px 6px}.res tr.f td{font-weight:800;border-top:2px solid #BA5A14}.ass{margin-top:46px;text-align:center}.ass div{border-top:1px solid #333;width:300px;margin:0 auto 4px}' +
+      '.bt{position:fixed;top:10px;right:10px}.bt button{background:#BA5A14;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:1rem;cursor:pointer}@media print{body{background:#fff}.pg{box-shadow:none;margin:0;max-width:none}.bt{display:none}}</style></head><body>' +
+      '<div class="bt"><button onclick="window.print()">Imprimir / Salvar PDF</button></div><div class="pg">' +
+      '<div class="top"><img src="' + logo + '" alt=""><div><h1>Corte e Cria Decor</h1><small>Decoração personalizada em MDF' + (telF ? ' · WhatsApp ' + esc(telF) : '') + '</small></div></div>' +
+      '<h2>RECIBO DE PAGAMENTO – ' + pct + '%' + (pct === 50 ? ' (SINAL)' : ' (QUITAÇÃO)') + '</h2><p class="sub">Recibo nº ' + esc(ref) + ' · ' + hoje + '</p>' +
+      '<div class="val">' + money(pago) + '</div>' +
+      '<p>Recebemos ' + (nome ? 'de <b>' + esc(nome) + '</b>' : 'do(a) cliente') + ' a quantia de <b>' + money(pago) + '</b> (' + esc(extensoReais(pago)) + '), referente a <b>' + pct + '%</b> do valor do pedido abaixo' + (pct === 100 ? ', dando plena quitação.' : '.') + '</p>' +
+      '<table><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Subtotal</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+      '<table class="res"><tr><td>Total do pedido</td><td class="n">' + money(total) + '</td></tr><tr><td>Valor deste recibo (' + pct + '%)</td><td class="n">' + money(pago) + '</td></tr><tr class="f"><td>' + (pct === 100 ? 'Saldo' : 'Saldo a pagar') + '</td><td class="n">' + money(saldo) + '</td></tr></table>' +
+      (d.entrega_prevista ? '<p><small>Previsão de entrega: ' + dataCurta(d.entrega_prevista) + '</small></p>' : '') +
+      '<div class="ass"><div></div>Corte e Cria Decor</div></div></body></html>';
+    var w = window.open('', '_blank');
+    if (!w) { alert('O navegador bloqueou a janela do recibo. Permita pop-ups para este site e tente de novo.'); return; }
+    w.document.open(); w.document.write(html); w.document.close();
+  }
 
-    /* pagamento e entregas */
-    add(t, [h('h2', { class: 'sec', text: 'Aprovados: pagamento' }),
-      h('div', { class: 'kpis kpis-peq' }, kpi(semPag, 'Aguardando pagamento', semPag ? 'alerta' : ''), kpi(p50, '50% pago'), kpi(p100, '100% pago')),
-      h('h2', { class: 'sec', text: 'Aprovados: produção' }),
-      h('div', { class: 'kpis kpis-peq' }, kpi(pAg, 'Aguardando produção', pAg ? 'k-pend' : ''), kpi(pPr, 'Produzidos (falta entregar)', pPr ? 'k-prod' : ''), kpi(pEn, 'Entregues ao cliente', 'k-apr')),
-      h('h2', { class: 'sec', text: 'Entregas' }),
-      h('div', { class: 'kpis kpis-peq' }, kpi(entAtr, 'Aprovados com entrega atrasada', entAtr ? 'alerta' : ''), kpi(entProx, 'Entregas nos próximos 7 dias'))]);
-
-    /* pedidos por dia */
-    var ini = f.de, fim = f.ate || hoje;
-    if (!ini) { ini = v.length ? v.reduce(function (m, d) { var k = diaDe(d); return k < m ? k : m; }, hoje) : hoje; }
-    if (fim > hoje) fim = hoje;
-    var dias = [], cur = dePartes(ini), ult = dePartes(fim);
-    while (cur <= ult && dias.length < 400) { dias.push(chave(cur)); cur = somaDias(cur, 1); }
-    var cortou = false; if (dias.length > 45) { dias = dias.slice(-45); cortou = true; }
-    var por = {}; dias.forEach(function (k) { por[k] = { pendente: 0, aprovado: 0, reprovado: 0 }; });
-    v.forEach(function (d) { var k = diaDe(d); if (por[k]) por[k][d.status]++; });
-    var max = 1; dias.forEach(function (k) { var s = por[k].pendente + por[k].aprovado + por[k].reprovado; if (s > max) max = s; });
-    var graf, barras = h('div', { class: 'grafico', role: 'img', 'aria-label': 'Pedidos por dia: ' + v.length + ' no período' });
-    dias.forEach(function (k) {
-      var c = por[k], tot = c.pendente + c.aprovado + c.reprovado;
-      var col = h('div', { class: 'col', title: dataCurta(k) + ': ' + tot + ' pedido(s) — ' + c.pendente + ' pendente(s), ' + c.aprovado + ' aprovado(s), ' + c.reprovado + ' reprovado(s)' });
-      var pilha = h('div', { class: 'pilha-b', style: 'height:' + Math.round(tot * 100 / max) + '%' });
-      [['reprovado', c.reprovado], ['aprovado', c.aprovado], ['pendente', c.pendente]].forEach(function (s) { if (s[1]) pilha.appendChild(h('i', { class: 'b-' + s[0], style: 'flex:' + s[1] })); });
-      col.appendChild(h('span', { class: 'b-n', text: tot ? String(tot) : '' })); col.appendChild(h('div', { class: 'area' }, pilha)); col.appendChild(h('span', { class: 'b-d', text: diaMes(k) }));
-      barras.appendChild(col);
+  /* ---------- fotos do pedido (só abre se clicar) ---------- */
+  function abrirFotos(d) {
+    var fecha = function () { var m = document.getElementById('modal-fotos'); if (m) m.remove(); document.removeEventListener('keydown', tecla); };
+    var tecla = function (e) { if (e.key === 'Escape') fecha(); };
+    var grade = h('div', { class: 'fm-grade' });
+    (d.itens || []).forEach(function (i) {
+      var f = fotoDe(i);
+      grade.appendChild(h('figure', { class: 'fm-fig' }, f ? h('img', { src: f, alt: i.nome }) : h('div', { class: 'fm-sem', text: 'Sem foto' }), h('figcaption', { text: (i.cod ? i.cod + ' · ' : '') + i.nome })));
     });
-    add(t, [h('h2', { class: 'sec', text: 'Pedidos por dia' }),
-      (graf = h('div', { class: 'graf-caixa' }, barras)),
-      h('p', { class: 'legenda' }, h('span', { class: 'lg b-pendente', text: 'Pendente' }), h('span', { class: 'lg b-aprovado', text: 'Aprovado' }), h('span', { class: 'lg b-reprovado', text: 'Reprovado' })),
-      cortou ? h('p', { class: 'pequeno', text: 'O gráfico mostra os últimos 45 dias do período.' }) : null]);
-
-    setTimeout(function () { if (graf) graf.scrollLeft = graf.scrollWidth; }, 0);
-
-    /* produtos mais pedidos */
-    var cont = {}; v.forEach(function (d) { (d.itens || []).forEach(function (i) { var k = (i.cod || '') + '|' + i.nome; if (!cont[k]) cont[k] = { nome: i.nome, cod: i.cod, qtd: 0 }; cont[k].qtd += i.qtd || 0; }); });
-    var top = Object.keys(cont).map(function (k) { return cont[k]; }).sort(function (a, b) { return b.qtd - a.qtd; }).slice(0, 6);
-    var lista = h('ol', { class: 'ranking' });
-    top.forEach(function (p) { lista.appendChild(h('li', null, h('span', { class: 'r-nome', text: (p.cod ? p.cod + ' · ' : '') + p.nome }), h('b', { text: p.qtd + (p.qtd === 1 ? ' peça' : ' peças') }))); });
-    add(t, [h('h2', { class: 'sec', text: 'Produtos mais pedidos' }), top.length ? lista : h('p', { class: 'vazio', text: 'Nenhum pedido neste período.' })]);
-
-    /* pendentes mais antigos */
-    var antigos = E.lista.filter(function (d) { return d.status === 'pendente'; }).sort(function (a, b) { return a.criado_em < b.criado_em ? -1 : 1; }).slice(0, 5);
-    if (antigos.length) {
-      var la = h('ul', { class: 'ranking' });
-      antigos.forEach(function (d) { la.appendChild(h('li', null, h('span', { class: 'r-nome', text: d.cliente + ' · ' + dataBr(d.criado_em) }), h('button', { type: 'button', class: 'link-mini', text: 'Abrir', onclick: function () { E.tela = 'dem'; E.filtro = 'pendente'; E.per = { tipo: 'todos' }; E.busca = d.cliente; desenhar(); } }))); });
-      add(t, [h('h2', { class: 'sec', text: 'Pendentes há mais tempo' }), la]);
-    }
-    return t;
+    var m = h('div', { id: 'modal-fotos', class: 'fm', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fotos do pedido de ' + d.cliente, onclick: function (e) { if (e.target === m) fecha(); } },
+      h('div', { class: 'fm-caixa' }, h('div', { class: 'fm-topo' }, h('b', { text: 'Fotos – ' + d.cliente }), h('button', { type: 'button', class: 'btn btn-sec', text: 'Fechar', onclick: fecha })), grade));
+    document.body.appendChild(m); document.addEventListener('keydown', tecla);
   }
 
-
-  /* ---------- Quadro: Gestão à Vista (pedidos pendentes de entrega) ---------- */
-  var QD_ABAS = [['abertos', 'Pendentes de entrega'], ['pendente', 'A produzir'], ['pronto', 'Prontos'], ['aprovar', 'A aprovar'], ['entregue', 'Entregues']];
-  var SVG_REL = '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+  /* ---------- Quadro: Gestão à Vista ---------- */
+  var STATUS_QD = [['abertos', 'Em aberto'], ['aprovar', 'A aprovar'], ['pendente', 'Aguardando produção'], ['pronto', 'Produzido (falta entregar)'], ['entregue', 'Entregue'], ['reprovado', 'Reprovado'], ['todos', 'Todos']];
+  var PAG_QD = [['todos', 'Todos'], ['nao', 'Não pago'], ['50', '50% pago'], ['100', '100% pago']];
+  var PRESETS_ENT_QD = PRESETS_FUTURO.concat([['atrasadas', 'Atrasadas'], ['semdata', 'Sem data']]);
+  var SIT_ABERTA = { aprovar: 1, pendente: 1, pronto: 1 };
   function textoBusca(d) { return (d.cliente + ' ' + (d.numero || '') + ' ' + (d.origem || '') + ' ' + (d.obs || '') + ' ' + (d.obs_combinadas || '') + ' ' + (d.itens || []).map(function (i) { return i.nome + ' ' + (i.cod || '') + ' ' + (i.variacao || '') + ' ' + (i.detalhe || ''); }).join(' ')).toLowerCase(); }
-  function noQuadro(d, aba) {
-    var s = sitDe(d);
-    if (aba === 'abertos') return s === 'pendente' || s === 'pronto';
-    return s === aba;
+  function passaQd(d, ignorar) {
+    var s = sitDe(d), st = E.filtroQd, hoje = chave(hojeD()), q = E.buscaQd.trim().toLowerCase();
+    if (ignorar !== 'status') { if (st === 'abertos' ? !SIT_ABERTA[s] : (st !== 'todos' && s !== st)) return false; }
+    var pg = E.pagQd;
+    if (pg === 'nao' && d.pagamento) return false;
+    if ((pg === '50' || pg === '100') && d.pagamento !== pg) return false;
+    var t = E.perQd.tipo;
+    if (t === 'semdata') { if (d.entrega_prevista) return false; }
+    else if (t === 'atrasadas') { if (!(d.entrega_prevista && d.entrega_prevista < hoje && SIT_ABERTA[s])) return false; }
+    else if (t !== 'todos') { if (!dentro(d.entrega_prevista, faixa(E.perQd))) return false; }
+    return !q || textoBusca(d).indexOf(q) >= 0;
   }
-  function avancar(d) {
-    var s = sitDe(d);
-    if (s === 'pendente') return mudar(d, camposProd(d, 'produzido'));
-    if (s === 'pronto') { if (!confirm('Marcar o pedido de ' + d.cliente + ' como ENTREGUE ao cliente?')) return; return mudar(d, camposProd(d, 'entregue')); }
-    E.aberto = E.aberto === d.id ? null : d.id; desenhar();
+  function ordemQd(a, b) {
+    if (E.filtroQd === 'entregue') return (b.entregue_em || b.criado_em) < (a.entregue_em || a.criado_em) ? -1 : 1;
+    var ea = a.entrega_prevista || '9999-99-99', eb = b.entrega_prevista || '9999-99-99';
+    return ea !== eb ? (ea < eb ? -1 : 1) : (a.criado_em < b.criado_em ? -1 : 1);
   }
   function telaQuadro() {
-    var t = h('div', { class: 'tela quadro' }), q = E.buscaQd.trim().toLowerCase();
+    var t = h('div', { class: 'tela quadro' });
     var topo = h('div', { class: 'qd-barra' },
       h('button', { type: 'button', class: 'btn btn-pri', text: '+ Novo pedido', onclick: function () { E.edit = null; E.tela = 'novo'; desenhar(); window.scrollTo(0, 0); } }),
       h('button', { type: 'button', class: 'btn btn-sec', text: 'Imprimir quadro', onclick: function () { window.print(); } }),
       h('button', { type: 'button', class: 'btn btn-sec', text: 'Tela cheia', onclick: function () { var el = document.documentElement; if (document.fullscreenElement) document.exitFullscreen(); else if (el.requestFullscreen) el.requestFullscreen(); } }));
-    var abas = h('div', { class: 'abas', role: 'group', 'aria-label': 'Filtrar o quadro' });
-    QD_ABAS.forEach(function (a) {
-      var n = E.lista.filter(function (d) { return noQuadro(d, a[0]); }).length;
+    var abas = h('div', { class: 'abas', role: 'group', 'aria-label': 'Filtrar por status' });
+    STATUS_QD.forEach(function (a) {
+      var n = E.lista.filter(function (d) { var s = sitDe(d); return a[0] === 'abertos' ? SIT_ABERTA[s] : (a[0] === 'todos' || s === a[0]); }).length;
       abas.appendChild(h('button', { type: 'button', class: 'aba', 'data-q': a[0], 'aria-pressed': String(E.filtroQd === a[0]), onclick: function () { E.filtroQd = a[0]; desenhar(); } }, a[1], h('span', { class: 'n', text: String(n) })));
     });
+    var pag = h('div', { class: 'abas', role: 'group', 'aria-label': 'Filtrar por pagamento' }, h('span', { class: 'qd-rotf', text: 'Pagamento:' }));
+    PAG_QD.forEach(function (a) { pag.appendChild(h('button', { type: 'button', class: 'aba', 'data-pg': a[0], 'aria-pressed': String(E.pagQd === a[0]), onclick: function () { E.pagQd = a[0]; desenhar(); } }, a[1])); });
     var busca = h('input', { class: 'campo', type: 'search', placeholder: 'Buscar por cliente, produto ou número', value: E.buscaQd, 'aria-label': 'Buscar no quadro' });
     busca.addEventListener('input', function () { E.buscaQd = busca.value; desenharQuadro(); });
-    var v = E.lista.filter(function (d) { return noQuadro(d, E.filtroQd) && (!q || textoBusca(d).indexOf(q) >= 0); });
-    v.sort(function (a, b) {
-      if (E.filtroQd === 'entregue') return (b.entregue_em || b.criado_em) < (a.entregue_em || a.criado_em) ? -1 : 1;
-      var ea = a.entrega_prevista || '9999-99-99', eb = b.entrega_prevista || '9999-99-99';
-      return ea !== eb ? (ea < eb ? -1 : 1) : (a.criado_em < b.criado_em ? -1 : 1);
+    var ent = h('div', { class: 'qd-filtro-ent' }, h('span', { class: 'qd-rotf', text: 'Data de entrega:' }), seletorPeriodo(E.perQd, PRESETS_ENT_QD, desenhar));
+    var cab = ['Nº', 'Cliente / Pedido', 'Itens do Pedido', 'Total', 'Foto', 'Pagamento', 'Solicitação / Prazo', 'Entrega', 'Observações', 'Status'];
+    var cabEl = h('div', { class: 'qd-cab', 'aria-hidden': 'true' });
+    cab.forEach(function (c, k) {
+      if (k === 2) cabEl.appendChild(h('span', { class: 'qd-cab-it' }, h('i', { text: 'Itens do Pedido' }), h('i', { text: 'Qtd' }), h('i', { text: 'Valor unit.' }), h('i', { text: 'Subtotal' })));
+      else cabEl.appendChild(h('span', { text: c }));
     });
-    E.vistos = v;
-    add(t, [topo, abas, busca,
+    add(t, [topo, abas, pag, ent, busca,
       h('div', { class: 'qd-folha' },
         h('div', { class: 'qd-titulo' }, h('div', { class: 'qd-marca' }, h('img', { src: 'assets/logo.jpg', alt: '', width: 44, height: 44 }), h('b', { text: 'Gestão à Vista' })),
-          h('div', { class: 'qd-sub', text: 'Pedidos – ' + (QD_ABAS.filter(function (a) { return a[0] === E.filtroQd; })[0] || ['', ''])[1] })),
-        h('div', { class: 'qd-cab', 'aria-hidden': 'true' }, h('span', { text: 'Nº' }), h('span', { text: 'Cliente / Pedido' }), h('span', { class: 'qd-cab-it' }, h('i', { text: 'Itens do Pedido' }), h('i', { text: 'Quantidade' })), h('span', { text: 'Status' })),
-        h('div', { id: 'qd-lista', class: 'qd-lista' }))]);
+          h('div', { class: 'qd-sub', text: 'Pedidos – ' + STATUS_QD.filter(function (a) { return a[0] === E.filtroQd; })[0][1] })),
+        h('div', { class: 'qd-rolagem' }, h('div', { class: 'qd-mesa' }, cabEl, h('div', { id: 'qd-lista', class: 'qd-lista' }))),
+        h('div', { id: 'qd-resumo', class: 'qd-resumo' }))]);
     return t;
   }
-  function desenharQuadro() { E.buscaQdAtiva = true; var alvo = document.getElementById('qd-lista'); if (!alvo) return; alvo.textContent = ''; var q = E.buscaQd.trim().toLowerCase();
-    var v = E.lista.filter(function (d) { return noQuadro(d, E.filtroQd) && (!q || textoBusca(d).indexOf(q) >= 0); });
-    v.sort(function (a, b) {
-      if (E.filtroQd === 'entregue') return (b.entregue_em || b.criado_em) < (a.entregue_em || a.criado_em) ? -1 : 1;
-      var ea = a.entrega_prevista || '9999-99-99', eb = b.entrega_prevista || '9999-99-99';
-      return ea !== eb ? (ea < eb ? -1 : 1) : (a.criado_em < b.criado_em ? -1 : 1);
-    });
-    if (!v.length) { alvo.appendChild(h('p', { class: 'vazio', text: E.lista.length ? 'Nenhum pedido nesta lista.' : 'Ainda não há pedidos. Toque em “+ Novo pedido”.' })); return; }
-    var hoje = chave(hojeD());
+  function celula(rot, cls) { var c = h('div', { class: 'qd-c ' + (cls || ''), 'data-rot': rot }); for (var i = 2; i < arguments.length; i++) if (arguments[i]) c.appendChild(arguments[i]); return c; }
+  function desenharQuadro() {
+    var alvo = document.getElementById('qd-lista'); if (!alvo) return; alvo.textContent = '';
+    var v = E.lista.filter(function (d) { return passaQd(d); }).sort(ordemQd), hoje = chave(hojeD());
+    var res = document.getElementById('qd-resumo');
+    if (res) res.textContent = v.length ? v.length + (v.length === 1 ? ' pedido' : ' pedidos') + ' · Total: ' + money(v.reduce(function (s, d) { return s + totalPedido(d); }, 0)) : '';
+    if (!v.length) { alvo.appendChild(h('p', { class: 'vazio', text: E.lista.length ? 'Nenhum pedido com esses filtros.' : 'Ainda não há pedidos. Toque em “+ Novo pedido”.' })); return; }
     v.forEach(function (d, idx) {
-      var s = sitDe(d), atraso = d.entrega_prevista && d.entrega_prevista < hoje && (s === 'pendente' || s === 'pronto' || s === 'aprovar');
+      var s = sitDe(d), aberta = !!SIT_ABERTA[s], atraso = d.entrega_prevista && d.entrega_prevista < hoje && aberta, total = totalPedido(d), falta = semValor(d);
+      /* itens: nome | qtd | valor unitário | subtotal */
       var itens = h('div', { class: 'qd-itens' });
-      (d.itens || []).forEach(function (i) {
+      (d.itens || []).forEach(function (i, k) {
         var det = [i.variacao ? 'Variação: ' + i.variacao : '', i.manual ? '' : (i.cor ? 'Cor: ' + i.cor : ''), i.detalhe || '', i.pers ? 'Gravar: ' + i.pers : ''].filter(Boolean).join(' · ');
+        var vin = h('input', { class: 'campo qd-val', type: 'text', inputmode: 'decimal', placeholder: '0,00', 'aria-label': 'Valor unitário de ' + i.nome, value: +i.valor > 0 ? (+i.valor).toFixed(2).replace('.', ',') : '' });
+        vin.addEventListener('change', function () {
+          var nv = parseValor(vin.value), novos = d.itens.map(function (x, j) { if (j !== k) return x; var c = Object.assign({}, x); if (nv > 0) c.valor = nv; else delete c.valor; return c; });
+          mudar(d, { itens: novos });
+        });
         itens.appendChild(h('div', { class: 'qd-it' },
-          h('div', { class: 'qd-it-nome' }, i.foto ? h('img', { src: i.foto, alt: '', loading: 'lazy' }) : h('span', { class: 'qd-bolinha', 'aria-hidden': 'true' }),
-            h('span', null, h('b', { text: (i.cod ? i.cod + ' · ' : '') + i.nome }), det ? h('small', { text: det }) : null)),
-          h('div', { class: 'qd-qtd', text: unidades(i.qtd) })));
+          h('div', { class: 'qd-it-nome' }, h('span', { class: 'qd-bolinha', 'aria-hidden': 'true' }), h('span', null, h('b', { text: (i.cod ? i.cod + ' · ' : '') + i.nome }), det ? h('small', { text: det }) : null)),
+          h('div', { class: 'qd-qtd', 'data-rot': 'Qtd', text: unidades(i.qtd) }),
+          h('div', { class: 'qd-unit', 'data-rot': 'Valor unit. (R$)' }, vin),
+          h('div', { class: 'qd-sub-i', 'data-rot': 'Subtotal', text: +i.valor > 0 ? money(subItem(i)) : '—' })));
       });
-      var chip = h('button', { type: 'button', class: 'qd-status s-' + s + (atraso ? ' atraso' : ''), 'aria-label': SIT_ROT[s] + (s === 'pendente' ? '. Toque para marcar como pronto.' : s === 'pronto' ? '. Toque para marcar como entregue.' : '. Toque para abrir.'), onclick: function () { avancar(d); } });
-      chip.innerHTML = s === 'pendente' || s === 'aprovar' ? SVG_REL : '';
-      chip.appendChild(h('span', { text: SIT_ROT[s] }));
-      var dica = s === 'pendente' ? 'Toque → Pronto' : s === 'pronto' ? 'Toque → Entregue' : '';
+      /* pagamento + recibo */
+      var pagC;
+      if (d.status === 'aprovado') {
+        var op = h('div', { class: 'qd-pag' });
+        [[null, 'Não pago'], ['50', '50%'], ['100', '100%']].forEach(function (o) { op.appendChild(h('button', { type: 'button', 'data-pg': o[0] || 'nao', 'aria-pressed': String((d.pagamento || null) === o[0]), text: o[1], onclick: function () { if ((d.pagamento || null) !== o[0]) mudar(d, { pagamento: o[0] }); } })); });
+        pagC = [op, d.pagamento ? h('button', { type: 'button', class: 'btn btn-sec btn-recibo', text: 'Gerar recibo ' + d.pagamento + '%', onclick: function () { gerarRecibo(d); } }) : null];
+      } else pagC = [h('small', { class: 'qd-mudo', text: s === 'aprovar' ? 'Aprove para registrar pagamento' : '—' })];
+      /* prazo */
+      var fim = s === 'entregue' && d.entregue_em ? chave(new Date(d.entregue_em)) : hoje, df = diffDias(diaDe(d), fim);
+      var prazo = [h('b', { text: dataCurta(diaDe(d)) }), h('small', { text: df.uteis + (df.uteis === 1 ? ' dia útil' : ' dias úteis') }), h('small', { text: df.corridos + (df.corridos === 1 ? ' dia corrido' : ' dias corridos') + (s === 'entregue' ? ' até a entrega' : '') })];
+      /* entrega */
+      var ent = h('input', { class: 'campo', type: 'date', 'aria-label': 'Data de entrega de ' + d.cliente, value: d.entrega_prevista || '' });
+      ent.addEventListener('change', function () { mudar(d, { entrega_prevista: ent.value || null }); });
+      /* observações */
+      var ob = h('textarea', { class: 'campo qd-obs', rows: 2, maxlength: 1000, placeholder: 'Observações do pedido', 'aria-label': 'Observações de ' + d.cliente }); ob.value = d.obs_combinadas || '';
+      ob.addEventListener('change', function () { mudar(d, { obs_combinadas: ob.value.trim() || null }); });
+      /* status */
+      var stC;
+      if (d.status === 'aprovado') {
+        var sel = h('select', { class: 'campo qd-sel s-' + s, 'aria-label': 'Status de ' + d.cliente }, h('option', { value: 'aguardando', text: 'Aguardando produção' }), h('option', { value: 'produzido', text: 'Produzido (falta entregar)' }), h('option', { value: 'entregue', text: 'Entregue' }));
+        sel.value = prodDe(d); sel.addEventListener('change', function () { if (sel.value !== prodDe(d)) mudar(d, camposProd(d, sel.value)); });
+        stC = [sel, atraso ? h('small', { class: 'atraso', text: 'Entrega atrasada' }) : null];
+      } else if (s === 'aprovar') {
+        stC = [h('span', { class: 'selo entrega', text: 'Aguardando aprovação' }), h('div', { class: 'qd-ap' },
+          h('button', { type: 'button', class: 'btn btn-ok', text: 'Aprovar', onclick: function () { mudar(d, Object.assign({ status: 'aprovado', pagamento: null }, RESET_PROD)); } }),
+          h('button', { type: 'button', class: 'btn btn-no', text: 'Reprovar', onclick: function () { mudar(d, Object.assign({ status: 'reprovado', pagamento: null }, RESET_PROD)); } }))];
+      } else stC = [h('span', { class: 'selo reprovado', text: 'Reprovado' }), h('button', { type: 'button', class: 'link-mini', text: 'Reabrir', onclick: function () { mudar(d, Object.assign({ status: 'pendente', pagamento: null }, RESET_PROD)); } })];
       var linha = h('div', { class: 'qd-linha' + (E.aberto === d.id ? ' aberta' : '') },
-        h('div', { class: 'qd-n', text: pad(idx + 1) }),
-        h('button', { type: 'button', class: 'qd-cli', 'aria-expanded': String(E.aberto === d.id), onclick: function () { E.aberto = E.aberto === d.id ? null : d.id; desenhar(); } },
-          h('b', { text: d.cliente }), d.origem ? h('small', { text: d.origem }) : null,
-          d.entrega_prevista ? h('small', { class: atraso ? 'atraso' : '', text: 'Entrega ' + dataCurta(d.entrega_prevista) + (atraso ? ' · atrasada' : '') }) : null),
-        itens, h('div', { class: 'qd-st' }, chip, dica ? h('small', { text: dica }) : null));
+        celula('Nº', 'qd-n', h('span', { text: pad(idx + 1) })),
+        celula('Cliente / Pedido', 'qd-cliente', h('button', { type: 'button', class: 'qd-cli', 'aria-expanded': String(E.aberto === d.id), title: 'Abrir / fechar detalhes', onclick: function () { E.aberto = E.aberto === d.id ? null : d.id; desenhar(); } },
+          h('b', { text: d.cliente }), d.origem ? h('small', { text: d.origem }) : null, d.numero ? h('small', { text: d.numero }) : null)),
+        celula('Itens do Pedido', 'qd-citens', itens),
+        celula('Total', 'qd-total', h('b', { text: total ? money(total) : '—' }), falta && total ? h('small', { class: 'atraso', text: falta + ' sem valor' }) : (falta && !total ? h('small', { text: 'Informe os valores' }) : null)),
+        celula('Foto', 'qd-foto', h('button', { type: 'button', class: 'btn btn-sec', text: 'Ver foto', onclick: function () { abrirFotos(d); } })),
+        celula('Pagamento', 'qd-pagc', pagC[0], pagC[1]),
+        celula('Solicitação / Prazo', 'qd-prazo', prazo[0], prazo[1], prazo[2]),
+        celula('Entrega', 'qd-entc', ent, atraso ? h('small', { class: 'atraso', text: 'Atrasada' }) : null),
+        celula('Observações', 'qd-obsc', d.obs ? h('small', { class: 'qd-cliobs', text: 'Cliente: ' + d.obs }) : null, ob),
+        celula('Status', 'qd-stc', stC[0], stC[1]));
       alvo.appendChild(linha);
       if (E.aberto === d.id) alvo.appendChild(h('div', { class: 'qd-detalhe' }, cartao(d)));
     });
@@ -476,8 +543,9 @@
     function linha(i) {
       var prod = h('input', { class: 'campo n-prod', type: 'text', list: 'dl-cat', placeholder: 'Produto (escolha da lista ou digite)', 'aria-label': 'Produto', value: i ? ((i.cod ? i.cod + ' · ' : '') + i.nome) : '' });
       var qtd = h('input', { class: 'campo n-qtd', type: 'number', min: 1, max: 9999, inputmode: 'numeric', 'aria-label': 'Quantidade', value: i ? i.qtd : 1 });
+      var val = h('input', { class: 'campo n-val', type: 'text', inputmode: 'decimal', placeholder: 'Valor unit. R$', 'aria-label': 'Valor unitário', value: i && +i.valor > 0 ? (+i.valor).toFixed(2).replace('.', ',') : '' });
       var det = h('input', { class: 'campo n-det', type: 'text', maxlength: 160, placeholder: 'Detalhes: variação, cor, nome a gravar…', 'aria-label': 'Detalhes do item', value: i ? detTexto(i) : '' });
-      var li = h('div', { class: 'n-it' }, prod, qtd, det, h('button', { type: 'button', class: 'btn btn-sec n-rm', 'aria-label': 'Remover item', text: '✕', onclick: function () { if (linhas.children.length > 1) li.remove(); else { prod.value = ''; det.value = ''; qtd.value = 1; } } }));
+      var li = h('div', { class: 'n-it' }, prod, qtd, val, det, h('button', { type: 'button', class: 'btn btn-sec n-rm', 'aria-label': 'Remover item', text: '✕', onclick: function () { if (linhas.children.length > 1) li.remove(); else { prod.value = ''; det.value = ''; qtd.value = 1; } } }));
       li._orig = i || null; li._txt = prod.value; li._det = det.value;
       return li;
     }
@@ -513,6 +581,7 @@
           it = c ? { nome: c.nome, cod: c.cod, foto: c.foto } : (o && p === li._txt ? { nome: o.nome, cod: o.cod || '', foto: o.foto || '' } : { nome: p });
           it.qtd = q; it.manual = true; if (dt) it.detalhe = dt;
         }
+        var vv = parseValor(li.querySelector('.n-val').value); if (vv > 0) it.valor = vv; else delete it.valor;
         itens.push(it);
       });
       if (!nome) bad = 'Digite o nome do cliente ou do pedido.'; else if (!bad && !itens.length) bad = 'Coloque pelo menos um item.';
@@ -533,16 +602,102 @@
     t.appendChild(f); return t;
   }
 
+  /* ---------- Dashboard: vendas por período e por tipo de produto ---------- */
+  var MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+  var MESES_L = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  E.dash = { modo: 'mensal', mes: chave(hojeD()).slice(0, 7), ano: String(hojeD().getFullYear()), met: 'valor' };
+  function fmtMetrica(n, met, curto) {
+    if (met === 'qtd') return String(Math.round(n));
+    if (curto) { if (n >= 1e6) return (n / 1e6).toFixed(1).replace('.', ',') + ' mi'; if (n >= 1000) return (n / 1000).toFixed(1).replace('.', ',') + ' mil'; return String(Math.round(n)); }
+    return money(n);
+  }
+  function telaDashboard() {
+    var D = E.dash, t = h('div', { class: 'tela' }), hoje = hojeD();
+    /* pedidos vendidos = aprovados */
+    var vend = E.lista.filter(function (d) { return d.status === 'aprovado'; });
+    var anos = {}; anos[String(hoje.getFullYear())] = 1; vend.forEach(function (d) { anos[diaDe(d).slice(0, 4)] = 1; });
+    var listaAnos = Object.keys(anos).sort().reverse();
+    var prefixo = D.modo === 'mensal' ? D.mes : D.ano;
+    var doPeriodo = vend.filter(function (d) { return diaDe(d).indexOf(prefixo) === 0; });
+    var met = D.met;
+
+    /* controles */
+    function seg(rot, opcoes, atual, aoClicar, grupo) {
+      var g = h('div', { class: 'seg', role: 'group', 'aria-label': rot });
+      opcoes.forEach(function (o) { g.appendChild(h('button', { type: 'button', 'data-g': grupo, 'data-v': o[0], 'aria-pressed': String(atual === o[0]), text: o[1], onclick: function () { aoClicar(o[0]); desenhar(); } })); });
+      return g;
+    }
+    var pick;
+    if (D.modo === 'mensal') {
+      pick = h('input', { class: 'campo', type: 'month', id: 'd-mes', value: D.mes, 'aria-label': 'Mês' });
+      pick.addEventListener('change', function () { if (pick.value) { D.mes = pick.value; desenhar(); } });
+    } else {
+      pick = h('select', { class: 'campo', id: 'd-ano', 'aria-label': 'Ano' });
+      listaAnos.forEach(function (a) { pick.appendChild(h('option', { value: a, text: a })); }); pick.value = D.ano;
+      pick.addEventListener('change', function () { D.ano = pick.value; desenhar(); });
+    }
+    add(t, [h('h1', { text: 'Dashboard de vendas' }),
+      h('p', { class: 'pequeno', text: 'Conta os pedidos aprovados, pela data em que foram solicitados. O valor vem do “Valor unit.” preenchido no Quadro.' }),
+      h('div', { class: 'dash-ctl' },
+        seg('Visão do período', [['mensal', 'Mensal'], ['anual', 'Anual']], D.modo, function (v) { D.modo = v; }, 'modo'), pick,
+        seg('Métrica', [['valor', 'Valor (R$)'], ['qtd', 'Quantidade']], D.met, function (v) { D.met = v; }, 'met'))]);
+
+    /* totais */
+    var totVal = 0, totQtd = 0, semV = 0, porCat = {}, porProd = {};
+    doPeriodo.forEach(function (d) { (d.itens || []).forEach(function (i) {
+      var q = +i.qtd || 0, v = subItem(i); totVal += v; totQtd += q; if (!(+i.valor > 0)) semV++;
+      var c = categoriaDe(i); if (!porCat[c]) porCat[c] = { valor: 0, qtd: 0 }; porCat[c].valor += v; porCat[c].qtd += q;
+      var k = (i.cod || '') + '|' + i.nome; if (!porProd[k]) porProd[k] = { nome: i.nome, cod: i.cod, valor: 0, qtd: 0 }; porProd[k].valor += v; porProd[k].qtd += q;
+    }); });
+    function kpi(num, rot, cls) { return h('div', { class: 'kpi' + (cls ? ' ' + cls : '') }, h('span', { class: 'kpi-n', text: String(num) }), h('span', { class: 'kpi-r', text: rot })); }
+    add(t, [h('div', { class: 'kpis kpis-peq' }, kpi(money(totVal), 'Vendido no período', 'k-apr'), kpi(totQtd, 'Peças vendidas'), kpi(doPeriodo.length, 'Pedidos aprovados'), kpi(doPeriodo.length ? money(totVal / doPeriodo.length) : '—', 'Ticket médio'))]);
+    if (semV) t.appendChild(h('p', { class: 'msg-dem', text: semV + (semV === 1 ? ' item ainda está' : ' itens ainda estão') + ' sem valor unitário e ' + (semV === 1 ? 'não entra' : 'não entram') + ' na soma em R$. Preencha no Quadro.' }));
+
+    /* gráfico 1: por período */
+    var cols = [];
+    if (D.modo === 'mensal') {
+      var py = +D.mes.slice(0, 4), pm = +D.mes.slice(5, 7), nd = new Date(py, pm, 0).getDate();
+      for (var dia = 1; dia <= nd; dia++) cols.push({ rot: pad(dia), tip: pad(dia) + '/' + pad(pm), valor: 0, qtd: 0, k: D.mes + '-' + pad(dia) });
+    } else MESES.forEach(function (m, idx) { cols.push({ rot: m, tip: MESES_L[idx] + ' de ' + D.ano, valor: 0, qtd: 0, k: D.ano + '-' + pad(idx + 1) }); });
+    var tam = D.modo === 'mensal' ? 10 : 7;
+    doPeriodo.forEach(function (d) { var k = diaDe(d).slice(0, tam); cols.forEach(function (c) { if (c.k === k) (d.itens || []).forEach(function (i) { c.valor += subItem(i); c.qtd += +i.qtd || 0; }); }); });
+    var max = 0; cols.forEach(function (c) { if (c[met] > max) max = c[met]; }); if (!max) max = 1;
+    var barras = h('div', { class: 'grafico', role: 'img', 'aria-label': (met === 'valor' ? 'Valor vendido' : 'Peças vendidas') + ' por ' + (D.modo === 'mensal' ? 'dia' : 'mês') });
+    cols.forEach(function (c) {
+      var col = h('div', { class: 'col', title: c.tip + ': ' + money(c.valor) + ' · ' + c.qtd + ' peças' });
+      col.appendChild(h('span', { class: 'b-n', text: c[met] ? fmtMetrica(c[met], met, true) : '' }));
+      col.appendChild(h('div', { class: 'area' }, h('div', { class: 'pilha-b', style: 'height:' + Math.round(c[met] * 100 / max) + '%' }, h('i', { class: 'b-venda', style: 'flex:1' }))));
+      col.appendChild(h('span', { class: 'b-d', text: c.rot })); barras.appendChild(col);
+    });
+    var titulo = D.modo === 'mensal' ? 'por dia em ' + MESES_L[+D.mes.slice(5, 7) - 1] + ' de ' + D.mes.slice(0, 4) : 'por mês em ' + D.ano;
+    add(t, [h('h2', { class: 'sec', text: (met === 'valor' ? 'Valor vendido ' : 'Peças vendidas ') + titulo }), h('div', { class: 'graf-caixa' }, barras)]);
+
+    /* gráfico 2: por tipo de produto */
+    var cats = Object.keys(porCat).map(function (k) { return { nome: k, valor: porCat[k].valor, qtd: porCat[k].qtd }; }).filter(function (c) { return c[met] > 0; }).sort(function (a, b) { return b[met] - a[met]; });
+    var totMet = cats.reduce(function (s, c) { return s + c[met]; }, 0) || 1, maxC = cats.length ? cats[0][met] : 1;
+    var lc = h('ul', { class: 'cat-lista' });
+    cats.forEach(function (c) {
+      lc.appendChild(h('li', null, h('div', { class: 'cat-topo' }, h('span', { class: 'cat-nome', text: c.nome }), h('b', { text: fmtMetrica(c[met], met) + (met === 'valor' ? ' · ' + c.qtd + ' peças' : '') + ' · ' + Math.round(c[met] * 100 / totMet) + '%' })),
+        h('div', { class: 'cat-trilho' }, h('div', { class: 'cat-barra', style: 'width:' + Math.max(2, Math.round(c[met] * 100 / maxC)) + '%' }))));
+    });
+    add(t, [h('h2', { class: 'sec', text: (met === 'valor' ? 'Valor' : 'Quantidade') + ' por tipo de produto' }), cats.length ? lc : h('p', { class: 'vazio', text: met === 'valor' ? 'Sem valores neste período. Preencha o valor unitário dos itens no Quadro.' : 'Nenhuma venda neste período.' })]);
+
+    /* produtos mais vendidos */
+    var top = Object.keys(porProd).map(function (k) { return porProd[k]; }).filter(function (p) { return p[met] > 0; }).sort(function (a, b) { return b[met] - a[met]; }).slice(0, 8);
+    var lp = h('ol', { class: 'ranking' });
+    top.forEach(function (p) { lp.appendChild(h('li', null, h('span', { class: 'r-nome', text: (p.cod ? p.cod + ' · ' : '') + p.nome }), h('b', { text: met === 'valor' ? money(p.valor) + ' · ' + p.qtd + ' peças' : p.qtd + (p.qtd === 1 ? ' peça' : ' peças') }))); });
+    add(t, [h('h2', { class: 'sec', text: 'Produtos mais vendidos' }), top.length ? lp : h('p', { class: 'vazio', text: 'Nenhum dado neste período.' })]);
+    return t;
+  }
+
   function desenhar() {
     raiz.textContent = '';
     raiz.appendChild(navegacao());
     if (E.erro) raiz.appendChild(h('div', { class: 'msg-dem', role: 'alert', text: E.erro }));
-    raiz.classList.toggle('largo', E.tela === 'quadro');
+    raiz.classList.toggle('largo', E.tela === 'quadro' || E.tela === 'dash');
     if (E.aviso) { raiz.appendChild(h('div', { class: 'msg-ok', role: 'status', text: E.aviso })); E.aviso = ''; }
-    raiz.appendChild(E.tela === 'quadro' ? telaQuadro() : E.tela === 'novo' ? telaNovo() : E.tela === 'dash' ? telaDashboard() : E.tela === 'ent' ? telaEntregas() : E.tela === 'prod' ? telaProducao() : telaDemandas());
+    raiz.appendChild(E.tela === 'novo' ? telaNovo() : E.tela === 'dash' ? telaDashboard() : telaQuadro());
     if (E.tela === 'quadro') desenharQuadro();
-    if (E.tela === 'dem') desenharLista();
-    if (E.tela === 'prod') desenharListaProd();
   }
 
   function carregar() {
