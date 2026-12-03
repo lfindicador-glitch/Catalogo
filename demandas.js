@@ -435,9 +435,9 @@
   var PAG_QD = [['todos', 'Todos'], ['nao', 'Não pago'], ['50', '50% pago'], ['100', '100% pago']];
   var PRESETS_ENT_QD = PRESETS_FUTURO.concat([['atrasadas', 'Atrasadas'], ['semdata', 'Sem data']]);
   var SIT_ABERTA = { aprovar: 1, pendente: 1, pronto: 1 };
-  function textoBusca(d) { return (d.cliente + ' ' + (d.numero || '') + ' ' + (d.origem || '') + ' ' + (d.obs || '') + ' ' + (d.obs_combinadas || '') + ' ' + (d.itens || []).map(function (i) { return i.nome + ' ' + (i.cod || '') + ' ' + (i.variacao || '') + ' ' + (i.detalhe || ''); }).join(' ')).toLowerCase(); }
+  function textoBusca(d) { return normaliza(d.cliente + ' ' + (d.numero || '') + ' ' + (d.origem || '') + ' ' + (d.obs || '') + ' ' + (d.obs_combinadas || '') + ' ' + (d.itens || []).map(function (i) { return i.nome + ' ' + (i.cod || '') + ' ' + (i.variacao || '') + ' ' + (i.detalhe || ''); }).join(' ')).replace(/\s+/g, ' '); }
   function passaQd(d, ignorar) {
-    var s = sitDe(d), st = E.filtroQd, hoje = chave(hojeD()), q = E.buscaQd.trim().toLowerCase();
+    var s = sitDe(d), st = E.filtroQd, hoje = chave(hojeD()), q = normaliza(E.buscaQd).replace(/\s+/g, ' ').trim();
     if (ignorar !== 'status') { if (st === 'abertos' ? !SIT_ABERTA[s] : (st !== 'todos' && s !== st)) return false; }
     var pg = E.pagQd;
     if (pg === 'nao' && d.pagamento) return false;
