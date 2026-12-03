@@ -393,14 +393,17 @@
       '<table class="rc-tab"><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Subtotal</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
       '<table class="rc-tab rc-res"><tr><td>Total do pedido</td><td class="n">' + money(total) + '</td></tr><tr><td>Valor deste recibo (' + pct + '%)</td><td class="n">' + money(pago) + '</td></tr><tr class="f"><td>' + (pct === 100 ? 'Saldo' : 'Saldo a pagar') + '</td><td class="n">' + money(saldo) + '</td></tr></table>' +
       (d.entrega_prevista ? '<p><small>Previsão de entrega: ' + dataCurta(d.entrega_prevista) + '</small></p>' : '') +
-      '<div class="rc-ass"><div></div>Corte e Cria Decor</div>';
+      '<div class="rc-ass"><div class="rc-carimbo" aria-hidden="true"><img src="' + logo + '" alt=""><b>CORTE E CRIA</b><small>DECOR</small></div>' +
+      '<div class="rc-ass-cx"><div class="rc-sig">Maria de Fátima Santos</div><div class="rc-linha"></div><b>Maria de Fátima Santos</b><span>Corte e Cria Decor</span></div></div>';
     /* o recibo abre dentro da própria página (sem janela nova, que o navegador costuma bloquear) */
     var antigo = document.getElementById('recibo-ov'); if (antigo) antigo.remove();
     var fecha = function () { var o = document.getElementById('recibo-ov'); if (o) o.remove(); document.body.classList.remove('imprimindo-recibo'); document.removeEventListener('keydown', tecla); };
     var tecla = function (e) { if (e.key === 'Escape') fecha(); };
     var folha = h('div', { class: 'rc-pg', html: corpo });
     var ov = h('div', { id: 'recibo-ov', class: 'rc-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Recibo de ' + pct + '%' },
-      h('div', { class: 'rc-barra' }, h('button', { type: 'button', class: 'btn btn-pri', text: 'Imprimir / Salvar PDF', onclick: function () { document.body.classList.add('imprimindo-recibo'); window.print(); } }),
+      h('div', { class: 'rc-barra' },
+        h('button', { type: 'button', class: 'btn btn-sec', text: 'Imprimir para assinar à mão', onclick: function () { folha.classList.remove('rc-assinado'); document.body.classList.add('imprimindo-recibo'); window.print(); } }),
+        h('button', { type: 'button', class: 'btn btn-pri', text: 'Salvar PDF assinado', onclick: function () { folha.classList.add('rc-assinado'); document.body.classList.add('imprimindo-recibo'); window.print(); } }),
         h('button', { type: 'button', class: 'btn btn-sec', text: 'Fechar', onclick: fecha })), folha);
     document.body.appendChild(ov); document.addEventListener('keydown', tecla); ov.scrollTop = 0;
   }

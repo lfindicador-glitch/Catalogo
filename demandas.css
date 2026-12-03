@@ -288,7 +288,7 @@ select.campo{appearance:auto}
 .rc-tab th,.rc-tab td{border-bottom:1px solid #e3d8c8;padding:7px 6px;text-align:left}
 .rc-tab th{background:#FFF1DE}.rc-tab .n{text-align:right;white-space:nowrap}
 .rc-res{margin-left:auto;width:290px}.rc-res td{border:0;padding:3px 6px}.rc-res tr.f td{font-weight:800;border-top:2px solid #BA5A14}
-.rc-ass{margin-top:46px;text-align:center}.rc-ass div{border-top:1px solid #333;width:300px;margin:0 auto 4px}
+
 @media(max-width:600px){.rc-pg{padding:18px 14px}.rc-res{width:100%}}
 @media print{
   body.imprimindo-recibo>*:not(#recibo-ov){display:none!important}
@@ -297,3 +297,16 @@ select.campo{appearance:auto}
   body.imprimindo-recibo .rc-barra{display:none}
   body.imprimindo-recibo .rc-pg{box-shadow:none;margin:0;max-width:none;padding:0}
 }
+/* assinatura do recibo */
+.rc-ass{margin-top:30px;display:flex;justify-content:center;align-items:flex-end;gap:24px;flex-wrap:wrap}
+.rc-ass-cx{width:320px;text-align:center;display:grid;gap:2px}
+.rc-ass-cx .rc-sig{display:none;font-family:"Segoe Script","Brush Script MT","Lucida Handwriting",cursive;font-size:1.7rem;color:#1b2a6b;line-height:1.1;margin-bottom:-8px;transform:rotate(-3deg)}
+.rc-ass-cx .rc-linha{border-top:1px solid #333;margin-top:58px}
+.rc-ass-cx span{color:#6b5a4a;font-size:.9rem}
+.rc-carimbo{display:none;width:118px;height:118px;border:3px solid #BA5A14;border-radius:50%;box-shadow:inset 0 0 0 3px #fff,inset 0 0 0 5px #BA5A14;align-content:center;justify-items:center;text-align:center;transform:rotate(-8deg);opacity:.9}
+.rc-carimbo img{width:58px;height:58px;object-fit:contain}
+.rc-carimbo b{font-size:.78rem;color:#BA5A14;letter-spacing:.5px;line-height:1.1}
+.rc-carimbo small{font-size:.62rem;color:#BA5A14;letter-spacing:2px}
+.rc-assinado .rc-ass-cx .rc-sig{display:block}
+.rc-assinado .rc-ass-cx .rc-linha{margin-top:14px}
+.rc-assinado .rc-carimbo{display:grid}
