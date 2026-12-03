@@ -326,11 +326,26 @@
     for (var k = 0; k < corr && k < 3650; k++) { x.setDate(x.getDate() + 1); var w = x.getDay(); if (w !== 0 && w !== 6) uteis++; }
     return { corridos: Math.max(corr, 0), uteis: uteis };
   }
+  function normaliza(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' '); }
+  var PARADA = { de: 1, da: 1, do: 1, em: 1, com: 1, para: 1, kit: 1, mdf: 1, e: 1, o: 1, a: 1, as: 1, os: 1 };
+  function tokens(s) { return normaliza(s).split(/\s+/).filter(function (w) { return w.length > 2 && !PARADA[w]; }); }
   function achaProduto(i) {
-    var l = window.PRODUTOS || [];
-    for (var k = 0; k < l.length; k++) if (i.cod && l[k].cod === i.cod) return l[k];
+    var l = window.PRODUTOS || [], k;
+    for (k = 0; k < l.length; k++) if (i.cod && l[k].cod === i.cod) return l[k];
     for (k = 0; k < l.length; k++) if (l[k].nome === i.nome) return l[k];
-    return null;
+    /* nome digitado à mão: procura o produto do catálogo mais parecido (exige quase todas as palavras) */
+    var tk = tokens(i.nome); if (!tk.length) return null;
+    var melhor = null, nota = 0;
+    l.forEach(function (p) { var tp = tokens(p.nome + ' ' + (p.nomeCompleto || '')), ok = tk.filter(function (w) { return tp.indexOf(w) >= 0; }).length, n = ok / tk.length; if (n > nota && (ok >= 2 || tk.length === 1)) { nota = n; melhor = p; } });
+    return nota >= 0.8 ? melhor : null;
+  }
+  function reduzirImagem(arq, pronto) {
+    var fr = new FileReader();
+    fr.onload = function () { var im = new Image(); im.onload = function () {
+      var m = 640, r = Math.min(1, m / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * r); c.height = Math.round(im.height * r);
+      var cx = c.getContext('2d'); cx.fillStyle = '#fff'; cx.fillRect(0, 0, c.width, c.height); cx.drawImage(im, 0, 0, c.width, c.height); pronto(c.toDataURL('image/jpeg', 0.75));
+    }; im.onerror = function () { alert('Não foi possível ler essa imagem.'); }; im.src = fr.result; };
+    fr.readAsDataURL(arq);
   }
   function fotoDe(i) { if (i.foto) return i.foto; var p = achaProduto(i); return p ? p.foto : ''; }
   function categoriaDe(i) { var p = achaProduto(i); return p && p.categoria ? p.categoria : 'Outros'; }
@@ -371,25 +386,23 @@
     var linhas = (d.itens || []).map(function (i) { return '<tr><td>' + esc(i.nome) + (i.detalhe ? '<br><small>' + esc(i.detalhe) + '</small>' : (i.variacao ? '<br><small>Variação: ' + esc(i.variacao) + '</small>' : '')) + '</td><td class="n">' + (+i.qtd || 0) + '</td><td class="n">' + (+i.valor > 0 ? money(i.valor) : '—') + '</td><td class="n">' + (+i.valor > 0 ? money(subItem(i)) : '—') + '</td></tr>'; }).join('');
     var tel = String(CFG.WHATSAPP || '').replace(/\D/g, ''), telF = tel.length >= 12 ? '(' + tel.slice(2, 4) + ') ' + tel.slice(4, 9) + '-' + tel.slice(9) : tel;
     var ref = (d.numero || d.id.slice(0, 8)) + '-R' + pct;
-    var html = '<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Recibo ' + pct + '% – ' + esc(nome || 'Corte e Cria Decor') + '</title><style>' +
-      'body{font-family:Nunito,Arial,sans-serif;color:#2b1d12;margin:0;background:#eee}.pg{max-width:760px;margin:16px auto;background:#fff;padding:32px 36px;box-shadow:0 2px 12px #0002}' +
-      '.top{display:flex;align-items:center;gap:16px;border-bottom:4px solid #BA5A14;padding-bottom:14px}.top img{width:84px;height:84px;object-fit:contain;border-radius:12px}.top h1{margin:0;font-size:1.5rem;color:#BA5A14}.top small{display:block;color:#6b5a4a}' +
-      'h2{text-align:center;margin:22px 0 4px;letter-spacing:.5px}.sub{text-align:center;color:#6b5a4a;margin:0 0 18px}.val{font-size:1.6rem;font-weight:800;text-align:center;border:2px solid #BA5A14;border-radius:12px;padding:10px;margin:14px 0}' +
-      'p{line-height:1.55}table{width:100%;border-collapse:collapse;margin:12px 0;font-size:.95rem}th,td{border-bottom:1px solid #e3d8c8;padding:7px 6px;text-align:left}th{background:#FFF1DE}.n{text-align:right;white-space:nowrap}small{color:#6b5a4a}' +
-      '.res{margin-left:auto;width:280px}.res td{border:0;padding:3px 6px}.res tr.f td{font-weight:800;border-top:2px solid #BA5A14}.ass{margin-top:46px;text-align:center}.ass div{border-top:1px solid #333;width:300px;margin:0 auto 4px}' +
-      '.bt{position:fixed;top:10px;right:10px}.bt button{background:#BA5A14;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:1rem;cursor:pointer}@media print{body{background:#fff}.pg{box-shadow:none;margin:0;max-width:none}.bt{display:none}}</style></head><body>' +
-      '<div class="bt"><button onclick="window.print()">Imprimir / Salvar PDF</button></div><div class="pg">' +
-      '<div class="top"><img src="' + logo + '" alt=""><div><h1>Corte e Cria Decor</h1><small>Decoração personalizada em MDF' + (telF ? ' · WhatsApp ' + esc(telF) : '') + '</small></div></div>' +
-      '<h2>RECIBO DE PAGAMENTO – ' + pct + '%' + (pct === 50 ? ' (SINAL)' : ' (QUITAÇÃO)') + '</h2><p class="sub">Recibo nº ' + esc(ref) + ' · ' + hoje + '</p>' +
-      '<div class="val">' + money(pago) + '</div>' +
+    var corpo = '<div class="rc-top"><img src="' + logo + '" alt=""><div><h1>Corte e Cria Decor</h1><small>Decoração personalizada em MDF' + (telF ? ' · WhatsApp ' + esc(telF) : '') + '</small></div></div>' +
+      '<h2>RECIBO DE PAGAMENTO – ' + pct + '%' + (pct === 50 ? ' (SINAL)' : ' (QUITAÇÃO)') + '</h2><p class="rc-sub">Recibo nº ' + esc(ref) + ' · ' + hoje + '</p>' +
+      '<div class="rc-val">' + money(pago) + '</div>' +
       '<p>Recebemos ' + (nome ? 'de <b>' + esc(nome) + '</b>' : 'do(a) cliente') + ' a quantia de <b>' + money(pago) + '</b> (' + esc(extensoReais(pago)) + '), referente a <b>' + pct + '%</b> do valor do pedido abaixo' + (pct === 100 ? ', dando plena quitação.' : '.') + '</p>' +
-      '<table><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Subtotal</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
-      '<table class="res"><tr><td>Total do pedido</td><td class="n">' + money(total) + '</td></tr><tr><td>Valor deste recibo (' + pct + '%)</td><td class="n">' + money(pago) + '</td></tr><tr class="f"><td>' + (pct === 100 ? 'Saldo' : 'Saldo a pagar') + '</td><td class="n">' + money(saldo) + '</td></tr></table>' +
+      '<table class="rc-tab"><thead><tr><th>Item</th><th class="n">Qtd</th><th class="n">Valor unit.</th><th class="n">Subtotal</th></tr></thead><tbody>' + linhas + '</tbody></table>' +
+      '<table class="rc-tab rc-res"><tr><td>Total do pedido</td><td class="n">' + money(total) + '</td></tr><tr><td>Valor deste recibo (' + pct + '%)</td><td class="n">' + money(pago) + '</td></tr><tr class="f"><td>' + (pct === 100 ? 'Saldo' : 'Saldo a pagar') + '</td><td class="n">' + money(saldo) + '</td></tr></table>' +
       (d.entrega_prevista ? '<p><small>Previsão de entrega: ' + dataCurta(d.entrega_prevista) + '</small></p>' : '') +
-      '<div class="ass"><div></div>Corte e Cria Decor</div></div></body></html>';
-    var w = window.open('', '_blank');
-    if (!w) { alert('O navegador bloqueou a janela do recibo. Permita pop-ups para este site e tente de novo.'); return; }
-    w.document.open(); w.document.write(html); w.document.close();
+      '<div class="rc-ass"><div></div>Corte e Cria Decor</div>';
+    /* o recibo abre dentro da própria página (sem janela nova, que o navegador costuma bloquear) */
+    var antigo = document.getElementById('recibo-ov'); if (antigo) antigo.remove();
+    var fecha = function () { var o = document.getElementById('recibo-ov'); if (o) o.remove(); document.body.classList.remove('imprimindo-recibo'); document.removeEventListener('keydown', tecla); };
+    var tecla = function (e) { if (e.key === 'Escape') fecha(); };
+    var folha = h('div', { class: 'rc-pg', html: corpo });
+    var ov = h('div', { id: 'recibo-ov', class: 'rc-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Recibo de ' + pct + '%' },
+      h('div', { class: 'rc-barra' }, h('button', { type: 'button', class: 'btn btn-pri', text: 'Imprimir / Salvar PDF', onclick: function () { document.body.classList.add('imprimindo-recibo'); window.print(); } }),
+        h('button', { type: 'button', class: 'btn btn-sec', text: 'Fechar', onclick: fecha })), folha);
+    document.body.appendChild(ov); document.addEventListener('keydown', tecla); ov.scrollTop = 0;
   }
 
   /* ---------- fotos do pedido (só abre se clicar) ---------- */
@@ -397,9 +410,17 @@
     var fecha = function () { var m = document.getElementById('modal-fotos'); if (m) m.remove(); document.removeEventListener('keydown', tecla); };
     var tecla = function (e) { if (e.key === 'Escape') fecha(); };
     var grade = h('div', { class: 'fm-grade' });
-    (d.itens || []).forEach(function (i) {
-      var f = fotoDe(i);
-      grade.appendChild(h('figure', { class: 'fm-fig' }, f ? h('img', { src: f, alt: i.nome }) : h('div', { class: 'fm-sem', text: 'Sem foto' }), h('figcaption', { text: (i.cod ? i.cod + ' · ' : '') + i.nome })));
+    (d.itens || []).forEach(function (i, k) {
+      var f = fotoDe(i), arq = h('input', { type: 'file', accept: 'image/*', hidden: true, 'aria-label': 'Escolher foto de ' + i.nome });
+      arq.addEventListener('change', function () {
+        if (!arq.files || !arq.files[0]) return;
+        reduzirImagem(arq.files[0], function (url) {
+          var novos = d.itens.map(function (x, j) { return j === k ? Object.assign({}, x, { foto: url }) : x; });
+          patch(d, { itens: novos }).then(function () { fecha(); desenhar(); abrirFotos(d); }, function (e) { fecha(); erroSalvar(e); });
+        });
+      });
+      grade.appendChild(h('figure', { class: 'fm-fig' }, f ? h('img', { src: f, alt: i.nome }) : h('div', { class: 'fm-sem', text: 'Sem foto' }), h('figcaption', { text: (i.cod ? i.cod + ' · ' : '') + i.nome }),
+        h('button', { type: 'button', class: 'btn btn-sec', text: f ? 'Trocar foto' : 'Adicionar foto', onclick: function () { arq.click(); } }), arq));
     });
     var m = h('div', { id: 'modal-fotos', class: 'fm', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Fotos do pedido de ' + d.cliente, onclick: function (e) { if (e.target === m) fecha(); } },
       h('div', { class: 'fm-caixa' }, h('div', { class: 'fm-topo' }, h('b', { text: 'Fotos – ' + d.cliente }), h('button', { type: 'button', class: 'btn btn-sec', text: 'Fechar', onclick: fecha })), grade));
@@ -724,6 +745,7 @@
     return carregar();
   }
 
+  window.addEventListener('afterprint', function () { document.body.classList.remove('imprimindo-recibo'); });
   document.getElementById('b-atualizar').addEventListener('click', function () { carregar(); });
   document.getElementById('b-sair').addEventListener('click', function () { gravarSessao(null); telaLogin(); });
   setInterval(function () {
