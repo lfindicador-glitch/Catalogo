@@ -399,11 +399,11 @@
     var antigo = document.getElementById('recibo-ov'); if (antigo) antigo.remove();
     var fecha = function () { var o = document.getElementById('recibo-ov'); if (o) o.remove(); document.body.classList.remove('imprimindo-recibo'); document.removeEventListener('keydown', tecla); };
     var tecla = function (e) { if (e.key === 'Escape') fecha(); };
-    var folha = h('div', { class: 'rc-pg', html: corpo });
+    var folha = h('div', { class: 'rc-pg rc-assinado', html: corpo });
     var ov = h('div', { id: 'recibo-ov', class: 'rc-ov', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Recibo de ' + pct + '%' },
       h('div', { class: 'rc-barra' },
-        h('button', { type: 'button', class: 'btn btn-sec', text: 'Imprimir para assinar à mão', onclick: function () { folha.classList.remove('rc-assinado'); document.body.classList.add('imprimindo-recibo'); window.print(); } }),
-        h('button', { type: 'button', class: 'btn btn-pri', text: 'Salvar PDF assinado', onclick: function () { folha.classList.add('rc-assinado'); document.body.classList.add('imprimindo-recibo'); window.print(); } }),
+        h('button', { type: 'button', class: 'btn btn-sec', text: 'Imprimir', onclick: function () { document.body.classList.add('imprimindo-recibo'); window.print(); } }),
+        h('button', { type: 'button', class: 'btn btn-pri', text: 'Salvar PDF', onclick: function () { document.body.classList.add('imprimindo-recibo'); window.print(); } }),
         h('button', { type: 'button', class: 'btn btn-sec', text: 'Fechar', onclick: fecha })), folha);
     document.body.appendChild(ov); document.addEventListener('keydown', tecla); ov.scrollTop = 0;
   }
