@@ -189,7 +189,7 @@
     var coresNovas = []; // {nome,hex}
 
     var nome = h('input', { type: 'text', id: 'f-nome', value: P.nome || '', maxlength: 120, placeholder: 'Ex.: Luminária Nuvem com Nome' });
-    var cod = h('input', { type: 'text', id: 'f-cod', value: P.cod || ('COD' + proximoCod()), placeholder: 'COD200' });
+    var cod = h('input', { type: 'text', id: 'f-cod', value: P.cod || ('COD' + proximoCod()), readonly: true, 'aria-readonly': 'true', style: 'background:#F1EADA;color:var(--muted);cursor:not-allowed' });
     var catSel = h('select', { id: 'f-cat' }), catOut = h('input', { type: 'text', placeholder: 'Escreva o nome da nova categoria', hidden: true });
     var cats = CATS_BASE.slice(); ST.produtos.forEach(function (p) { if (p.categoria && cats.indexOf(p.categoria) < 0) cats.push(p.categoria); });
     cats.forEach(function (c) { catSel.appendChild(h('option', { value: c, text: c })); });
@@ -369,7 +369,7 @@
     raiz.appendChild(h('p', { class: 'ajuda', text: 'Preencha de cima para baixo. Só o nome, a categoria e a foto são obrigatórios; o resto você completa se quiser.' }));
     raiz.appendChild(cartao(1, 'Nome e código', 'O nome é o título que o cliente vê. O código (COD) já vem preenchido com o próximo número livre.',
       h('label', { class: 'rot', for: 'f-nome', text: 'Título do produto' }), nome,
-      h('div', { class: 'grade2' }, h('div', {}, h('label', { class: 'rot', for: 'f-cod', text: 'Código' }), cod), h('div', {}, h('label', { class: 'rot', for: 'f-cat', text: 'Categoria' }), catSel, h('div', { style: 'height:6px' }), catOut))));
+      h('div', { class: 'grade2' }, h('div', {}, h('label', { class: 'rot', for: 'f-cod', text: 'Código (automático, não precisa mexer)' }), cod), h('div', {}, h('label', { class: 'rot', for: 'f-cat', text: 'Categoria' }), catSel, h('div', { style: 'height:6px' }), catOut))));
     raiz.appendChild(cartao(2, 'Fotos', 'A primeira foto é a principal (a que aparece na lista). Use as setas para mudar a ordem e o ✕ para tirar. As fotos são ajustadas automaticamente.',
       boxFotos, inpFotos, h('button', { type: 'button', class: 'btn btn-sec', text: '+ Adicionar fotos', onclick: function () { inpFotos.click(); } })));
     raiz.appendChild(cartao(3, 'Descrição', 'Escreva normalmente, uma linha para cada ideia. Para criar um subtítulo comece a linha com "## ". Para fazer uma lista comece a linha com "- ". Os botões abaixo ajudam.',
