@@ -3,7 +3,7 @@
   'use strict';
   var CFG = window.CONFIG || {};
   var PRODUTOS = window.PRODUTOS || [];
-  var CORES = CFG.CORES || [];
+  var CORES = (CFG.CORES || []).concat(window.CORES_EXTRA || []);
   var CHAVE = 'cec_orcamento_v1';
 
   var S = { cat: 'Todos', busca: '', itens: [], cliente: '', obs: '', ultimo: null, foco: null };
